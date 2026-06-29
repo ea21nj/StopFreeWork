@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StopFreeWork — Instant Capture Prototype</title>
+  <meta name="description" content="Ultra-simple StopFreeWork mobile prototype: capture photo or voice note and instantly generate a PDF billing backup." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F7F7F5;
+      --screen: #FAFAF9;
+      --white: #FFFFFF;
+      --ink: #18181B;
+      --muted: #71717A;
+      --border: #E7E5E4;
+      --soft: #F4F4F5;
+      --green: #2E7D32;
+      --orange: #F97316;
+      --shadow: 0 1px 2px rgba(24,24,27,.04), 0 14px 34px rgba(24,24,27,.08);
+      --radius: 22px;
+      --body: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", monospace;
+      --phone-w: 390px;
+      --phone-h: 844px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 75% 12%, rgba(255,255,255,.9), transparent 36%), linear-gradient(180deg, #fff 0%, var(--bg) 100%);
+      color: var(--ink);
+      font-family: var(--body);
+    }
+    button { font: inherit; cursor: pointer; }
+
+    .stage {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(280px, 420px) minmax(390px, var(--phone-w));
+      gap: 54px;
+      align-items: center;
+      justify-content: center;
+      padding: 38px 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; margin-bottom: 34px; }
+    .brand-mark {
+      width: 42px; height: 42px; border: 1px solid rgba(24,24,27,.08); background: var(--white); border-radius: 14px;
+      display: grid; place-items: center; box-shadow: var(--shadow); font-family: var(--mono); font-weight: 700;
+    }
+    h1 { font-size: clamp(54px, 7vw, 86px); line-height: .95; letter-spacing: -.08em; margin: 0 0 18px; }
+    .brief p { font-size: 19px; font-weight: 650; line-height: 1.35; color: #302d27; margin: 0 0 24px; }
+    .principles { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .principles li { border: 1px solid var(--border); background: var(--white); padding: 14px 16px; border-radius: 18px; box-shadow: var(--shadow); font-weight: 650; }
+
+    .phone {
+      width: min(100%, var(--phone-w)); height: min(var(--phone-h), calc(100vh - 48px)); min-height: 720px;
+      border: 1px solid rgba(24,24,27,.08); border-radius: 44px; background: #111113; box-shadow: 0 34px 100px rgba(24,24,27,.24);
+      padding: 12px; overflow: hidden;
+    }
+    .screen { height: 100%; border-radius: 34px; overflow: hidden; background: var(--screen); display: grid; grid-template-rows: auto 1fr; }
+    .top { background: rgba(255,255,255,.92); border-bottom: 1px solid rgba(24,24,27,.06); padding: 14px 16px 12px; }
+    .status { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; font-weight: 700; margin-bottom: 12px; }
+    .app-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .home-logo { border: 0; background: transparent; color: var(--ink); padding: 0; font-weight: 850; letter-spacing: -.04em; }
+    .home-logo:active { transform: translateY(1px); }
+    .top-actions { display:flex; align-items:center; gap:8px; }
+    .job-chip { border: 1px solid rgba(24,24,27,.08); background: var(--soft); border-radius: 999px; padding: 8px 10px; font: 700 10px var(--mono); letter-spacing: .08em; color: var(--ink); }
+    .settings-chip { border: 1px solid rgba(24,24,27,.12); background: var(--white); border-radius: 999px; padding: 8px 10px; font: 800 10px var(--mono); letter-spacing: .08em; color: var(--ink); }
+
+    .content { overflow-y: auto; padding: 16px; scrollbar-width: none; }
+    .content::-webkit-scrollbar { display: none; }
+    .page { display: none; animation: pop .18s ease-out; }
+    .page.active { display: block; }
+    @keyframes pop { from { opacity: .5; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .kicker { font: 700 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .12em; margin: 0 0 8px; }
+    h2 { font-size: 40px; line-height: 1.02; letter-spacing: -.06em; margin: 0 0 18px; }
+    h3 { font-size: 21px; line-height: 1.12; letter-spacing: -.035em; margin: 0 0 6px; }
+    .sub { color: var(--muted); line-height: 1.45; font-weight: 550; margin: 0 0 16px; }
+
+    .card { background: var(--white); border: 1px solid rgba(24,24,27,.07); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; margin-bottom: 14px; }
+    .label { font: 700 10px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+    .value { font-size: 15px; font-weight: 700; line-height: 1.25; }
+    .btn {
+      min-height: 54px; border: 0; border-radius: 17px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--ink); color: var(--white); font-weight: 800; letter-spacing: -.015em; box-shadow: 0 1px 2px rgba(24,24,27,.12), 0 8px 20px rgba(24,24,27,.10);
+    }
+    .btn.secondary { background: var(--white); color: var(--ink); border: 1px solid rgba(24,24,27,.08); box-shadow: 0 1px 2px rgba(24,24,27,.04); }
+    .btn.small { min-height: 38px; width: auto; padding: 8px 11px; font-size: 12px; border-radius: 13px; }
+
+    .hero-actions { display: grid; gap: 12px; margin: 18px 0; }
+    .capture-btn {
+      min-height: 132px; border: 0; background: var(--white); color: var(--ink); border-radius: 26px; box-shadow: var(--shadow); padding: 18px;
+      display: grid; grid-template-columns: 50px 1fr; gap: 14px; align-items: center; text-align: left; border: 1px solid rgba(24,24,27,.07);
+    }
+    .capture-btn .icon { width: 50px; height: 50px; border-radius: 18px; display: grid; place-items: center; background: var(--ink); color: var(--white); font-size: 23px; }
+    .capture-btn strong { display: block; font-size: 25px; letter-spacing: -.045em; margin-bottom: 5px; }
+    .capture-btn small { display: block; color: var(--muted); font-weight: 600; line-height: 1.35; }
+
+    .instant-result { display: none; }
+    .instant-result.ready { display: block; }
+    .field-grid { display: grid; gap: 10px; margin-bottom: 14px; }
+    .field label { display: block; margin-bottom: 6px; }
+    .input, .textarea {
+      width: 100%; border: 1px solid var(--border); background: var(--white); border-radius: 16px; padding: 12px;
+      font: 650 15px var(--body); color: var(--ink); outline: none;
+    }
+    .textarea { min-height: 90px; resize: none; line-height: 1.35; }
+    .input:focus, .textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(24,24,27,.06); }
+    .capture-pill { display: inline-flex; align-items: center; gap: 7px; background: var(--soft); border: 1px solid rgba(24,24,27,.08); border-radius: 999px; padding: 8px 10px; font-weight: 800; margin-bottom: 14px; }
+    .voice-panel { display:none; margin: -4px 0 14px; padding: 12px; border: 1px solid var(--border); background: #fffdf7; border-radius: 16px; }
+    .voice-panel.active { display:block; }
+    .voice-panel strong { display:block; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 5px; }
+    .voice-panel span { color: var(--muted); font-size: 13px; line-height: 1.35; }
+    .mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+    .mode-btn { min-height: 42px; border: 1px solid var(--border); border-radius: 14px; background: var(--white); color: var(--ink); font-weight: 800; }
+    .mode-btn.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+    .signature-pad { border: 1px dashed rgba(24,24,27,.28); border-radius: 16px; background: #fff; padding: 10px; color: var(--muted); }
+    .signature-pad.signed { border-style: solid; border-color: rgba(46,125,50,.38); background: rgba(46,125,50,.05); }
+    .signature-canvas { width: 100%; height: 118px; display:block; border-radius: 12px; background: #fffdf7; border: 1px solid rgba(24,24,27,.1); touch-action: none; cursor: crosshair; }
+    .signature-help { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; font-size:12px; font-weight:800; }
+    .signature-clear { border:0; background:transparent; color:var(--ink); font:800 12px var(--body); text-decoration:underline; padding:4px; }
+    .signature-script { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 22px; letter-spacing: -.03em; }
+    .signature-image { max-width:150px; max-height:38px; width:100%; height:auto; object-fit:contain; display:none; margin:0 auto; }
+    .signature-image.signed { display:block; }
+    .summary-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .summary-row:last-child { border-bottom: 0; }
+    .badge { display: inline-flex; align-items: center; border: 1px solid rgba(24,24,27,.08); background: var(--soft); color: var(--ink); border-radius: 999px; padding: 6px 8px; font: 700 10px var(--mono); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+    .badge.green { background: rgba(46,125,50,.1); color: var(--green); border-color: rgba(46,125,50,.25); }
+
+    .pdf-doc { background: var(--white); border: 1px solid rgba(24,24,27,.1); border-radius: 14px; box-shadow: var(--shadow); padding: 10px; }
+    .share-doc { background: #EFEDE8; border: 1px solid rgba(24,24,27,.12); border-radius: 20px; padding: 10px; box-shadow: var(--shadow); }
+    .shared-file-bar { display: grid; grid-template-columns: 42px 1fr; gap: 10px; align-items: center; background: var(--white); border: 1px solid rgba(24,24,27,.08); border-radius: 16px; padding: 10px; margin-bottom: 10px; }
+    .file-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--ink); color: var(--white); display: grid; place-items: center; font: 800 12px var(--mono); }
+    .co-form { background:#fff; color:#151515; border:1px solid #d7d7d7; padding:14px 12px 16px; font-family: Arial, Helvetica, sans-serif; font-size:10px; line-height:1.2; }
+    .co-header { display:grid; grid-template-columns: 1fr 1fr; gap:12px; align-items:start; margin-bottom:10px; }
+    .co-logo { font-weight:900; font-size:17px; letter-spacing:-.04em; text-transform:uppercase; display:flex; align-items:center; gap:5px; }
+    .co-logo-mark { width:28px; height:22px; border:2px solid #111; display:grid; place-items:center; font:900 10px var(--mono); }
+    .co-address { text-align:right; font-size:8px; line-height:1.15; }
+    .co-title-bar { background:#8d8d8d; color:#fff; text-align:center; font-weight:900; font-size:17px; letter-spacing:.01em; padding:3px 5px; margin:3px auto 5px; width:max-content; max-width:100%; text-transform:uppercase; }
+    .co-internal { border:2px solid #222; text-align:center; font-weight:900; padding:2px 8px; width:max-content; max-width:100%; margin:0 auto 7px; text-transform:uppercase; }
+    .co-note { text-align:center; margin-bottom:8px; }
+    .co-fields { display:grid; grid-template-columns:1fr 1fr; gap:7px 18px; margin:0 8px 5px; font-size:10px; }
+    .co-field { display:grid; grid-template-columns:auto 1fr; gap:5px; align-items:end; font-weight:800; }
+    .co-line { border-bottom:1px solid #555; min-height:14px; font-weight:600; padding:0 3px; }
+    .co-check-row { display:grid; grid-template-columns:18px 1fr 22px; gap:8px; align-items:center; margin:5px 8px; font-weight:800; }
+    .co-box { width:18px; height:18px; border:2px solid #111; display:grid; place-items:center; font-size:13px; line-height:1; }
+    .co-table { width:100%; border-collapse:collapse; margin:5px 0 6px; border:2px solid #111; table-layout:fixed; }
+    .co-table th, .co-table td { border:1px solid #777; height:19px; padding:3px 4px; vertical-align:top; }
+    .co-table th { font-size:8px; text-transform:uppercase; text-align:center; font-weight:900; }
+    .co-table td { font-size:9px; }
+    .co-total { display:grid; grid-template-columns:138px 1fr; gap:6px; margin:4px 8px; font-size:9px; align-items:end; }
+    .co-total strong { font-size:10px; }
+    .co-section-label { font-weight:900; font-size:11px; margin:8px 8px 4px; }
+    .co-ruled { margin:0 8px 8px; }
+    .co-rule { border-bottom:1px solid #777; min-height:16px; padding:2px 3px; }
+    .co-auth { display:grid; grid-template-columns:118px 1fr; gap:8px; margin:9px 8px 4px; align-items:end; }
+    .co-auth-label { font-weight:900; }
+    .co-sign-line { border-bottom:1px solid #555; min-height:18px; text-align:center; font-size:9px; }
+    .co-sign-line .signature-script { font-size:16px; }
+    .co-caption { text-align:center; font-weight:800; font-size:7px; margin-top:1px; }
+    .co-footer { border-top:1px solid #111; margin:16px 6px 0; padding-top:3px; text-align:right; font-size:7px; }
+    .shared-page { min-height:500px; }
+    .photo-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:3px; }
+    .photo-box { min-height:26px; border:1px solid #777; background:repeating-linear-gradient(45deg,#f2f2f2,#f2f2f2 5px,#fff 5px,#fff 10px); position:relative; }
+    .photo-box::after { content:attr(data-label); position:absolute; left:3px; bottom:3px; font:700 6px var(--mono); color:#555; background:#fff; padding:1px 3px; border:1px solid #aaa; }
+    .approval-line { display:grid; grid-template-columns:1fr 92px; border:1px solid #777; margin-top:8px; }
+    .approval-line div { min-height:34px; padding:6px; font:700 7px var(--mono); color:#555; text-transform:uppercase; letter-spacing:.08em; }
+    .approval-line div:first-child { border-right:1px solid #777; }
+    .share-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .settings-list { display:grid; gap:10px; margin-top:12px; }
+    .order-row { width:100%; text-align:left; background:var(--white); border:1px solid rgba(24,24,27,.08); border-radius:18px; padding:13px; box-shadow:var(--shadow); color:var(--ink); }
+    .order-row strong { display:block; font-size:15px; letter-spacing:-.02em; margin-bottom:4px; }
+    .order-row span { display:block; color:var(--muted); font-size:12px; font-weight:650; line-height:1.35; }
+    .settings-empty { border:1px dashed rgba(24,24,27,.2); border-radius:18px; padding:18px; text-align:center; color:var(--muted); font-weight:700; background:rgba(255,255,255,.6); }
+    .toast { position: absolute; left: 24px; right: 24px; bottom: 28px; display: none; background: var(--ink); color: var(--white); border-radius: 16px; padding: 12px; font-weight: 800; text-align: center; box-shadow: var(--shadow); z-index: 5; }
+    .toast.show { display: block; }
+
+    @media (max-width: 920px) {
+      .stage { grid-template-columns: 1fr; gap: 28px; padding-top: 24px; }
+      .brief { max-width: var(--phone-w); margin: 0 auto; }
+      .principles { display: none; }
+      .brand { margin-bottom: 16px; }
+      h1 { font-size: 64px; }
+      .brief p { font-size: 16px; margin-bottom: 0; }
+      .phone { margin: 0 auto; }
+    }
+    @media (max-width: 450px) {
+      .stage { padding: 0; }
+      .brief { display: none; }
+      .phone { width: 100vw; height: 100vh; min-height: 0; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
+      .screen { border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="brief" aria-label="Prototype brief">
+      <div class="brand"><span class="brand-mark">SF</span><span>STOPFREEWORK</span></div>
+      <h1>Instant ticket capture.</h1>
+      <p>Even simpler: tap photo or voice note and the app immediately creates PDF billing backup.</p>
+      <ul class="principles">
+        <li>No job setup screen.</li>
+        <li>No estimate form.</li>
+        <li>One tap to capture. One PDF to send.</li>
+      </ul>
+    </section>
+
+    <section class="phone" aria-label="StopFreeWork instant capture prototype">
+      <div class="screen">
+        <header class="top">
+          <div class="status"><span>9:41</span><span>LTE · 87%</span></div>
+          <div class="app-title">
+            <button class="home-logo" type="button" data-route="home" aria-label="Go to home">StopFreeWork</button>
+            <div class="top-actions">
+              <button class="settings-chip" data-route="settings">Settings</button>
+              <button class="job-chip">SUN VALLEY TI</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="page active" id="home">
+            <p class="kicker">Instant capture</p>
+            <h2>Capture it. Get the PDF.</h2>
+            <p class="sub">For field crews who do not want another form. Tap what you have and the ticket is built.</p>
+
+            <div class="hero-actions">
+              <button class="capture-btn" data-capture="photo">
+                <span class="icon">📷</span>
+                <span><strong>Take photo</strong><small>Instant PDF from job photo</small></span>
+              </button>
+              <button class="capture-btn" data-capture="voice">
+                <span class="icon">🎙</span>
+                <span><strong>Record voice note</strong><small>Talk it out. PDF appears.</small></span>
+              </button>
+            </div>
+
+            <article class="card instant-result" id="instantResult">
+              <div class="summary-row">
+                <div><div class="label">Captured</div><div class="value" id="captureType">Photo + field note</div></div>
+                <span class="badge green">PDF ready</span>
+              </div>
+              <div class="summary-row">
+                <div><div class="label">Ticket</div><div class="value">Conference room outlets</div></div>
+                <span class="badge">#CO-0186</span>
+              </div>
+              <button class="btn" data-route="pdf">Open PDF</button>
+            </article>
+          </section>
+
+          <section class="page" id="details">
+            <p class="kicker">Key fields</p>
+            <h2>Quick details.</h2>
+            <div class="capture-pill" id="detailsCapturePill">📷 Photo captured</div>
+            <div class="voice-panel" id="voicePanel">
+              <strong id="voiceStatus">Voice note ready</strong>
+              <span id="voiceTranscript">Speak job, change, requester, hours, and superintendent. Example: “Job Sun Valley TI. Added conference outlets. Requested by owner. Five hours. Superintendent Mike.”</span>
+            </div>
+            <article class="card">
+              <div class="field-grid">
+                <div class="field">
+                  <label class="label" for="fieldJob">Job</label>
+                  <input class="input" id="fieldJob" value="Sun Valley TI" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label class="label" for="fieldTitle">What changed?</label>
+                  <input class="input" id="fieldTitle" value="Conference room outlets" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label class="label" for="fieldRequestedBy">Requested by</label>
+                  <input class="input" id="fieldRequestedBy" value="Owner / GC" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label class="label" for="fieldNote">Short note</label>
+                  <textarea class="textarea" id="fieldNote">Owner requested added outlets after layout approval. Field evidence captured for PM review, approval, and billing backup.</textarea>
+                </div>
+                <div class="field">
+                  <label class="label">Pricing type</label>
+                  <div class="mode-toggle">
+                    <button class="mode-btn active" type="button" data-price-mode="tm">T&M</button>
+                    <button class="mode-btn" type="button" data-price-mode="fixed">Fixed</button>
+                  </div>
+                </div>
+                <div class="field" id="hoursField">
+                  <label class="label" for="fieldHours">T&M hours</label>
+                  <input class="input" id="fieldHours" type="number" inputmode="decimal" min="0" step="0.25" value="5" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label class="label" for="fieldSuper">Superintendent</label>
+                  <input class="input" id="fieldSuper" value="GC Superintendent" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label class="label">Superintendent signoff</label>
+                  <div class="signature-pad" id="signaturePad">
+                    <canvas class="signature-canvas" id="signatureCanvas" aria-label="Draw superintendent signature with finger or mouse"></canvas>
+                    <div class="signature-help">
+                      <span id="signatureStatus">Sign with finger or stylus</span>
+                      <button class="signature-clear" id="clearSignatureBtn" type="button">Clear</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button class="btn" id="makePdfBtn">Create PDF</button>
+            </article>
+          </section>
+
+          <section class="page" id="pdf">
+            <p class="kicker">PDF ready</p>
+            <h2>Captured backup.</h2>
+            <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:12px;">
+              <button class="btn small secondary" data-route="home">← Back</button>
+              <button class="btn small" id="shareBtn">Share PDF</button>
+            </div>
+
+            <article class="pdf-doc" aria-label="Generated change order form preview">
+              <div class="co-form">
+                <header class="co-header">
+                  <div class="co-logo"><span class="co-logo-mark" id="pdfCompanyMark">SF</span><span id="pdfCompanyName">STOPFREEWORK</span></div>
+                  <div class="co-address"><strong id="pdfCompanyAddressName">StopFreeWork</strong><br>Change Order Desk<br>Field Documentation<br>#CO-0186</div>
+                </header>
+                <div class="co-title-bar">CHANGE ORDER DRAFT</div>
+                <div class="co-internal">This form is for internal use only</div>
+                <div class="co-note">Please email to PM / Purchasing</div>
+                <div class="co-fields">
+                  <div class="co-field"><span>Supplier:</span><span class="co-line" id="pdfSupplierName">StopFreeWork Field Crew</span></div>
+                  <div class="co-field"><span>Purchase Order #:</span><span class="co-line">CO-0186</span></div>
+                  <div class="co-field"><span>Date:</span><span class="co-line" id="pdfDate">Today</span></div>
+                  <div class="co-field"><span>Job:</span><span class="co-line" id="pdfJob">Sun Valley TI</span></div>
+                </div>
+                <div class="co-check-row"><span>1.</span><span>Cancel Order in its Entirety</span><span class="co-box"></span></div>
+                <div class="co-check-row"><span>2.</span><span>Revise Purchase Order Lines as follows:</span><span class="co-box">✓</span></div>
+                <table class="co-table" aria-label="Change order line items">
+                  <thead><tr><th style="width:12%">Line #</th><th style="width:12%">Qty</th><th>Description</th><th style="width:24%">Line Revised Price<br>(No GST Included)</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td id="pdfQty">1</td><td id="pdfTitle">Conference Room Outlets</td><td id="pdfPricing">T&M · 5 hours</td></tr>
+                    <tr><td></td><td></td><td id="pdfNote">Owner requested added outlets after layout approval. Field evidence captured for PM review, approval, and billing backup.</td><td></td></tr>
+                    <tr><td></td><td></td><td id="pdfCapturedFrom">Photo captured from the field.</td><td></td></tr>
+                    <tr><td></td><td></td><td>Evidence photos / voice note attached to ticket backup.</td><td></td></tr>
+                    <tr><td></td><td></td><td></td><td></td></tr>
+                  </tbody>
+                </table>
+                <div class="co-total"><strong>Current PO Total <small>(excluding GST)</small></strong><span class="co-line"></span></div>
+                <div class="co-total"><strong>Revised PO Total <small>(excluding GST)</small></strong><span class="co-line" id="pdfRevisedTotal">T&M · 5 hours</span></div>
+                <div class="co-section-label">3. &nbsp; Revise Chartfields (speedcode, account) as indicated:</div>
+                <div class="co-ruled"><div class="co-rule">Job: <span id="pdfRequestedBy">Owner / GC</span></div><div class="co-rule"></div></div>
+                <div class="co-section-label">Reasons for Change/Additional Instructions/Comments:</div>
+                <div class="co-ruled"><div class="co-rule" id="pdfReasonLine">Work outside original scope documented for approval and billing backup.</div><div class="co-rule"></div><div class="co-rule"></div></div>
+                <div class="co-auth"><div class="co-auth-label">Authorization:<br><span>Budget Owner Name:</span></div><div><div class="co-sign-line" id="pdfSignoff">Awaiting GC Superintendent signoff</div><div class="co-caption">(Print Name)</div></div></div>
+                <div class="co-auth"><div>Budget Owner Signature:</div><div><div class="co-sign-line"><img class="signature-image" id="pdfSignatureImage" alt="Drawn superintendent signature"><span class="signature-script" id="pdfSignatureScript"></span></div><div class="co-caption">(Signature)</div></div></div>
+                <div class="co-footer" id="pdfFooter">Generated by StopFreeWork · Draft billing backup</div>
+              </div>
+            </article>
+          </section>
+
+          <section class="page" id="settings">
+            <p class="kicker">Settings</p>
+            <h2>Change orders.</h2>
+            <p class="sub">Every created PDF is saved to the local backend so the office can review the change order log.</p>
+            <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:12px;">
+              <button class="btn small secondary" data-route="home">← Home</button>
+              <button class="btn small" id="refreshOrdersBtn">Refresh</button>
+            </div>
+            <article class="card">
+              <div class="summary-row">
+                <div><div class="label">Backend</div><div class="value" id="backendStatus">Checking...</div></div>
+                <span class="badge" id="orderCountBadge">0 COs</span>
+              </div>
+              <div class="field" style="margin-top:12px;">
+                <label class="label" for="companyNameField">Company name for change orders</label>
+                <input class="input" id="companyNameField" autocomplete="organization" placeholder="Your Company Name">
+                <div class="sub" id="companyNameHelp" style="font-size:12px;margin-top:6px;">This name appears on generated change order PDFs.</div>
+              </div>
+              <div class="field" style="margin-top:12px;">
+                <label class="label" for="adminEmailField">Admin email for PDF reports</label>
+                <input class="input" id="adminEmailField" type="email" inputmode="email" autocomplete="email" placeholder="office@company.com">
+                <div class="sub" id="adminEmailHelp" style="font-size:12px;margin-top:6px;">Send to Admin will email signed PDF reports here.</div>
+              </div>
+            </article>
+            <div class="settings-list" id="changeOrdersList">
+              <div class="settings-empty">No change orders saved yet.</div>
+            </div>
+          </section>
+
+          <section class="page" id="share">
+            <p class="kicker">Shared PDF</p>
+            <h2>Ready to send.</h2>
+            <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:8px;">
+              <button class="btn small secondary" data-route="pdf">← PDF</button>
+              <button class="btn small" id="copyShareBtn">Copy link</button>
+            </div>
+            <div class="share-actions" style="margin:0 0 10px;">
+              <a class="btn secondary small" id="emailPdfBtn" href="#">Send to Admin</a>
+              <a class="btn secondary small" id="textPdfBtn" href="#">Text PDF</a>
+            </div>
+            <article class="share-doc" aria-label="Custom shared PDF document preview">
+              <div class="shared-file-bar">
+                <div class="file-icon">PDF</div>
+                <div>
+                  <div class="label">Share package</div>
+                  <div class="value" id="sharedFileName">CO-0186-conference-room-outlets.pdf</div>
+                </div>
+              </div>
+              <div class="shared-page co-form">
+                <header class="co-header">
+                  <div class="co-logo"><span class="co-logo-mark" id="sharedCompanyMark">SF</span><span id="sharedCompanyName">STOPFREEWORK</span></div>
+                  <div class="co-address"><strong id="sharedCompanyAddressName">StopFreeWork</strong><br>Change Order Desk<br>Field Documentation<br>#CO-0186</div>
+                </header>
+                <div class="co-title-bar">CHANGE ORDER DRAFT</div>
+                <div class="co-internal">This form is for internal use only</div>
+                <div class="co-note">Please email to PM / Purchasing</div>
+                <div class="co-fields">
+                  <div class="co-field"><span>Supplier:</span><span class="co-line" id="sharedSupplierName">StopFreeWork Field Crew</span></div>
+                  <div class="co-field"><span>Purchase Order #:</span><span class="co-line">CO-0186</span></div>
+                  <div class="co-field"><span>Date:</span><span class="co-line" id="sharedDate">Today</span></div>
+                  <div class="co-field"><span>Job:</span><span class="co-line" id="sharedJob">Sun Valley TI</span></div>
+                  <div class="co-field"><span>Requested by:</span><span class="co-line" id="sharedRequestedBy">Owner / GC</span></div>
+                  <div class="co-field"><span>Signed by:</span><span class="co-line" id="sharedSignoff">GC Superintendent</span></div>
+                </div>
+                <div class="co-check-row"><span>1.</span><span>Cancel Order in its Entirety</span><span class="co-box"></span></div>
+                <div class="co-check-row"><span>2.</span><span>Revise Purchase Order Lines as follows:</span><span class="co-box">✓</span></div>
+                <table class="co-table" aria-label="Shared change order line items">
+                  <thead><tr><th style="width:12%">Line #</th><th style="width:12%">Qty</th><th>Description</th><th style="width:24%">Line Revised Price<br>(No GST Included)</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td>1</td><td id="sharedTitle">Conference Room Outlets</td><td id="sharedPricing">T&M · 5 hours</td></tr>
+                    <tr><td></td><td></td><td id="sharedSummary">Owner requested added outlets after layout approval. Field evidence captured for PM review, approval, and billing backup.</td><td></td></tr>
+                    <tr><td></td><td></td><td id="sharedCapturedFrom">Photo captured from the field with supporting job context.</td><td></td></tr>
+                    <tr><td></td><td></td><td>Evidence photos / voice note attached to ticket backup.</td><td></td></tr>
+                    <tr><td></td><td></td><td></td><td></td></tr>
+                  </tbody>
+                </table>
+                <div class="co-total"><strong>Current PO Total <small>(excluding GST)</small></strong><span class="co-line"></span></div>
+                <div class="co-total"><strong>Revised PO Total <small>(excluding GST)</small></strong><span class="co-line" id="sharedPricingTotal">T&M · 5 hours</span></div>
+                <div class="co-section-label">3. &nbsp; Revise Chartfields (speedcode, account) as indicated:</div>
+                <div class="co-ruled"><div class="co-rule">Ticket generated from field capture.</div><div class="co-rule"></div></div>
+                <div class="co-section-label">Reasons for Change/Additional Instructions/Comments:</div>
+                <div class="co-ruled"><div class="co-rule">Work outside original scope documented for approval, billing, and invoice backup.</div><div class="co-rule"></div><div class="co-rule"></div></div>
+                <div class="co-auth"><div class="co-auth-label">Authorization:<br><span>Budget Owner Name:</span></div><div><div class="co-sign-line" id="sharedApprovalName">Superintendent signoff: GC Superintendent</div><div class="co-caption">(Print Name)</div></div></div>
+                <div class="co-auth"><div>Budget Owner Signature:</div><div><div class="co-sign-line"><img class="signature-image" id="sharedSignatureImage" alt="Drawn superintendent signature"><span class="signature-script" id="sharedSignatureScript"></span><span id="sharedApprovalStatus">Pending</span></div><div class="co-caption">(Signature)</div></div></div>
+                <div class="co-footer" id="sharedFooter">Generated by StopFreeWork · Draft billing backup</div>
+              </div>
+            </article>
+
+          </section>
+        </div>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </section>
+  </main>
+
+  <script>
+    const pages = [...document.querySelectorAll('.page')];
+    const routeButtons = [...document.querySelectorAll('[data-route]')];
+    const captureButtons = [...document.querySelectorAll('[data-capture]')];
+    const instantResult = document.getElementById('instantResult');
+    const captureType = document.getElementById('captureType');
+    const pdfCapturedFrom = document.getElementById('pdfCapturedFrom');
+    const detailsCapturePill = document.getElementById('detailsCapturePill');
+    const voicePanel = document.getElementById('voicePanel');
+    const voiceStatus = document.getElementById('voiceStatus');
+    const voiceTranscript = document.getElementById('voiceTranscript');
+    const fieldJob = document.getElementById('fieldJob');
+    const fieldTitle = document.getElementById('fieldTitle');
+    const fieldRequestedBy = document.getElementById('fieldRequestedBy');
+    const fieldNote = document.getElementById('fieldNote');
+    const priceModeButtons = [...document.querySelectorAll('[data-price-mode]')];
+    const hoursField = document.getElementById('hoursField');
+    const fieldHours = document.getElementById('fieldHours');
+    const fieldSuper = document.getElementById('fieldSuper');
+    const signaturePad = document.getElementById('signaturePad');
+    const signatureCanvas = document.getElementById('signatureCanvas');
+    const clearSignatureBtn = document.getElementById('clearSignatureBtn');
+    const signatureStatus = document.getElementById('signatureStatus');
+    const makePdfBtn = document.getElementById('makePdfBtn');
+    const pdfCompanyMark = document.getElementById('pdfCompanyMark');
+    const pdfCompanyName = document.getElementById('pdfCompanyName');
+    const pdfCompanyAddressName = document.getElementById('pdfCompanyAddressName');
+    const pdfSupplierName = document.getElementById('pdfSupplierName');
+    const pdfFooter = document.getElementById('pdfFooter');
+    const pdfTitle = document.getElementById('pdfTitle');
+    const pdfJob = document.getElementById('pdfJob');
+    const pdfRequestedBy = document.getElementById('pdfRequestedBy');
+    const pdfNote = document.getElementById('pdfNote');
+    const pdfPricing = document.getElementById('pdfPricing');
+    const pdfRevisedTotal = document.getElementById('pdfRevisedTotal');
+    const pdfReasonLine = document.getElementById('pdfReasonLine');
+    const pdfSignoff = document.getElementById('pdfSignoff');
+    const pdfSignatureScript = document.getElementById('pdfSignatureScript');
+    const pdfSignatureImage = document.getElementById('pdfSignatureImage');
+    const pdfDate = document.getElementById('pdfDate');
+    const shareBtn = document.getElementById('shareBtn');
+    const copyShareBtn = document.getElementById('copyShareBtn');
+    const emailPdfBtn = document.getElementById('emailPdfBtn');
+    const textPdfBtn = document.getElementById('textPdfBtn');
+    const sharedFileName = document.getElementById('sharedFileName');
+    const sharedCompanyMark = document.getElementById('sharedCompanyMark');
+    const sharedCompanyName = document.getElementById('sharedCompanyName');
+    const sharedCompanyAddressName = document.getElementById('sharedCompanyAddressName');
+    const sharedSupplierName = document.getElementById('sharedSupplierName');
+    const sharedFooter = document.getElementById('sharedFooter');
+    const sharedTitle = document.getElementById('sharedTitle');
+    const sharedJob = document.getElementById('sharedJob');
+    const sharedRequestedBy = document.getElementById('sharedRequestedBy');
+    const sharedPricing = document.getElementById('sharedPricing');
+    const sharedPricingTotal = document.getElementById('sharedPricingTotal');
+    const sharedSignoff = document.getElementById('sharedSignoff');
+    const sharedSignatureScript = document.getElementById('sharedSignatureScript');
+    const sharedSignatureImage = document.getElementById('sharedSignatureImage');
+    const sharedDate = document.getElementById('sharedDate');
+    const sharedApprovalName = document.getElementById('sharedApprovalName');
+    const sharedApprovalStatus = document.getElementById('sharedApprovalStatus');
+    const sharedSummary = document.getElementById('sharedSummary');
+    const sharedCapturedFrom = document.getElementById('sharedCapturedFrom');
+    const refreshOrdersBtn = document.getElementById('refreshOrdersBtn');
+    const changeOrdersList = document.getElementById('changeOrdersList');
+    const backendStatus = document.getElementById('backendStatus');
+    const companyNameField = document.getElementById('companyNameField');
+    const companyNameHelp = document.getElementById('companyNameHelp');
+    const adminEmailField = document.getElementById('adminEmailField');
+    const adminEmailHelp = document.getElementById('adminEmailHelp');
+    const orderCountBadge = document.getElementById('orderCountBadge');
+    const toast = document.getElementById('toast');
+    const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:4173' : '';
+    const CHANGE_ORDER_NUMBER = 'CO-0186';
+    const ADMIN_EMAIL_STORAGE_KEY = 'stopfreeworkAdminEmail';
+    const COMPANY_NAME_STORAGE_KEY = 'stopfreeworkCompanyName';
+    let lastCapture = 'Photo';
+    let priceMode = 'tm';
+    let superintendentSigned = false;
+    let signatureStrokes = [];
+    let activeStroke = null;
+    let currentOrderId = null;
+
+    function hoursLabel() {
+      const hours = Number.parseFloat(fieldHours.value) || 0;
+      return `${Number.isInteger(hours) ? hours : hours.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')} hours`;
+    }
+
+    function pricingLabel() {
+      return priceMode === 'tm' ? `T&M · ${hoursLabel()}` : 'Fixed price · amount TBD';
+    }
+
+    function cleanCompanyName(value) {
+      return String(value || '').replace(/\s+/g, ' ').trim() || 'StopFreeWork';
+    }
+
+    function currentCompanyName() {
+      return cleanCompanyName(companyNameField.value);
+    }
+
+    function companyMark(name = currentCompanyName()) {
+      const words = cleanCompanyName(name).match(/[A-Za-z0-9]+/g) || ['S', 'F'];
+      const initials = words.length === 1
+        ? words[0].slice(0, 2)
+        : `${words[0][0]}${words[1][0]}`;
+      return initials.toUpperCase();
+    }
+
+    function applyCompanyBranding(name = currentCompanyName()) {
+      const company = cleanCompanyName(name);
+      const mark = companyMark(company);
+      [pdfCompanyName, sharedCompanyName].forEach(el => { if (el) el.textContent = company.toUpperCase(); });
+      [pdfCompanyAddressName, sharedCompanyAddressName].forEach(el => { if (el) el.textContent = company; });
+      [pdfCompanyMark, sharedCompanyMark].forEach(el => { if (el) el.textContent = mark; });
+      [pdfSupplierName, sharedSupplierName].forEach(el => { if (el) el.textContent = `${company} Field Crew`; });
+      [pdfFooter, sharedFooter].forEach(el => { if (el) el.textContent = `Generated by ${company} · Draft billing backup`; });
+      return { company, mark };
+    }
+
+    function loadCompanyNameSetting() {
+      companyNameField.value = localStorage.getItem(COMPANY_NAME_STORAGE_KEY) || 'StopFreeWork';
+      const { company } = applyCompanyBranding(companyNameField.value);
+      companyNameHelp.textContent = `Change order PDFs will use ${company}.`;
+    }
+
+    function saveCompanyNameSetting() {
+      const company = currentCompanyName();
+      localStorage.setItem(COMPANY_NAME_STORAGE_KEY, company);
+      applyCompanyBranding(company);
+      companyNameHelp.textContent = `Change order PDFs will use ${company}.`;
+    }
+
+    function isValidEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+    }
+
+    function currentAdminEmail() {
+      return adminEmailField.value.trim();
+    }
+
+    function loadAdminEmailSetting() {
+      adminEmailField.value = localStorage.getItem(ADMIN_EMAIL_STORAGE_KEY) || '';
+      adminEmailHelp.textContent = adminEmailField.value
+        ? `PDF reports will send to ${adminEmailField.value}.`
+        : 'Send to Admin will email signed PDF reports here.';
+    }
+
+    function saveAdminEmailSetting() {
+      const email = currentAdminEmail();
+      localStorage.setItem(ADMIN_EMAIL_STORAGE_KEY, email);
+      adminEmailHelp.textContent = email
+        ? `PDF reports will send to ${email}.`
+        : 'Send to Admin will email signed PDF reports here.';
+    }
+
+    function signoffLabel() {
+      const name = fieldSuper.value.trim() || 'Superintendent';
+      return superintendentSigned ? `Signed by ${name}` : `Awaiting ${name} signoff`;
+    }
+
+    function resizeSignatureCanvas() {
+      const rect = signatureCanvas.getBoundingClientRect();
+      const scale = window.devicePixelRatio || 1;
+      signatureCanvas.width = Math.max(1, Math.round(rect.width * scale));
+      signatureCanvas.height = Math.max(1, Math.round(rect.height * scale));
+      drawSignatureCanvas();
+    }
+
+    function signaturePoint(event) {
+      const rect = signatureCanvas.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
+        y: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
+      };
+    }
+
+    function signatureDataUrl() {
+      return superintendentSigned ? signatureCanvas.toDataURL('image/png') : '';
+    }
+
+    function renderSignatureState() {
+      superintendentSigned = signatureStrokes.some(stroke => stroke.length > 1);
+      signaturePad.classList.toggle('signed', superintendentSigned);
+      signatureStatus.textContent = superintendentSigned ? 'Signature captured' : 'Sign with finger or stylus';
+    }
+
+    function drawSignatureCanvas() {
+      const ctx = signatureCanvas.getContext('2d');
+      const width = signatureCanvas.width;
+      const height = signatureCanvas.height;
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = '#fffdf7';
+      ctx.fillRect(0, 0, width, height);
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = Math.max(2.2, width / 150);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      [...signatureStrokes, activeStroke].filter(Boolean).forEach(stroke => {
+        if (stroke.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(stroke[0].x * width, stroke[0].y * height);
+        stroke.slice(1).forEach(point => ctx.lineTo(point.x * width, point.y * height));
+        ctx.stroke();
+      });
+      renderSignatureState();
+    }
+
+    function updateSignatureImages() {
+      const dataUrl = signatureDataUrl();
+      [pdfSignatureImage, sharedSignatureImage].forEach(image => {
+        if (!image) return;
+        image.src = dataUrl;
+        image.classList.toggle('signed', Boolean(dataUrl));
+      });
+      pdfSignatureScript.textContent = '';
+      sharedSignatureScript.textContent = '';
+    }
+
+    function clearSignature() {
+      signatureStrokes = [];
+      activeStroke = null;
+      drawSignatureCanvas();
+      updateSignatureImages();
+      showToast('Signature cleared.');
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove('show'), 1500);
+    }
+
+    function route(name) {
+      pages.forEach(page => page.classList.toggle('active', page.id === name));
+      document.querySelector('.content').scrollTop = 0;
+      if (name === 'settings') loadChangeOrders();
+    }
+
+    function cleanVoiceValue(value) {
+      return String(value || '')
+        .replace(/^\s*(is|was|to|for|the|a|an)\s+/i, '')
+        .replace(/[.。]+$/g, '')
+        .trim();
+    }
+
+    function sentenceCase(value) {
+      const text = cleanVoiceValue(value);
+      return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
+    }
+
+    function numberFromWords(text) {
+      const normalized = String(text || '').toLowerCase();
+      const digit = normalized.match(/\b(\d+(?:\.\d+)?)\b/);
+      if (digit) return digit[1];
+      const words = {
+        zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8,
+        nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
+        sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20
+      };
+      const match = normalized.match(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b/);
+      return match ? String(words[match[1]]) : '';
+    }
+
+    function voiceMatch(text, patterns) {
+      for (const pattern of patterns) {
+        const match = text.match(pattern);
+        if (match?.[1]) return cleanVoiceValue(match[1]);
+      }
+      return '';
+    }
+
+    function parseVoiceTranscript(transcript) {
+      const raw = String(transcript || '').replace(/\s+/g, ' ').trim();
+      const withStop = `${raw}.`;
+      const job = voiceMatch(withStop, [
+        /\bjob(?:\s*(?:is|name|site|at|for))?\s+(.+?)(?=\s+(?:what changed|change|requested by|requester|hours?|superintendent|note)\b|[.;]|$)/i,
+        /\bat\s+(.+?)(?=\s+(?:what changed|change|requested by|requester|hours?|superintendent|note)\b|[.;]|$)/i
+      ]);
+      const title = voiceMatch(withStop, [
+        /\b(?:what changed|change|changed|extra work|work)\s*(?:is|was|to|for)?\s+(.+?)(?=\s+(?:job|requested by|requester|hours?|superintendent|note)\b|[.;]|$)/i,
+        /\b(?:added|add|install(?:ed)?|move(?:d)?|repair(?:ed)?|replace(?:d)?)\s+(.+?)(?=\s+(?:job|requested by|requester|hours?|superintendent|note)\b|[.;]|$)/i
+      ]);
+      const requestedBy = voiceMatch(withStop, [
+        /\brequested by\s+(.+?)(?=\s+(?:job|what changed|change|hours?|superintendent|note)\b|[.;]|$)/i,
+        /\brequester\s*(?:is|was)?\s+(.+?)(?=\s+(?:job|what changed|change|hours?|superintendent|note)\b|[.;]|$)/i,
+        /\b(?:owner|gc|architect|pm|superintendent) requested\s+(.+?)(?=\s+(?:job|what changed|change|hours?|superintendent|note)\b|[.;]|$)/i
+      ]);
+      const superintendent = voiceMatch(withStop, [
+        /\bsuperintendent\s*(?:is|was|name)?\s+(.+?)(?=\s+(?:job|what changed|change|requested by|requester|hours?|note)\b|[.;]|$)/i,
+        /\bsuper\s*(?:is|was|name)?\s+(.+?)(?=\s+(?:job|what changed|change|requested by|requester|hours?|note)\b|[.;]|$)/i
+      ]);
+      const hoursSegment = voiceMatch(withStop, [
+        /\b(?:hours?|t and m|time and material|time)\s*(?:is|are|was)?\s+(.+?)(?=\s+(?:job|what changed|change|requested by|requester|superintendent|note)\b|[.;]|$)/i,
+        /\b(\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\s+hours?\b/i
+      ]);
+      const hours = numberFromWords(hoursSegment);
+      const fixedPrice = /\b(fixed price|lump sum|fixed)\b/i.test(raw);
+      const explicitNote = voiceMatch(withStop, [
+        /\bnote\s*(?:is|was)?\s+(.+?)(?=\s+(?:job|what changed|change|requested by|requester|hours?|superintendent)\b|[.;]|$)/i
+      ]);
+      return {
+        job: sentenceCase(job),
+        title: sentenceCase(title),
+        requestedBy: sentenceCase(requestedBy),
+        note: sentenceCase(explicitNote || raw),
+        pricingMode: fixedPrice ? 'fixed' : (hours ? 'tm' : ''),
+        hours,
+        superintendent: sentenceCase(superintendent)
+      };
+    }
+
+    function setPriceMode(mode) {
+      if (!mode) return;
+      priceMode = mode;
+      priceModeButtons.forEach(modeBtn => modeBtn.classList.toggle('active', modeBtn.dataset.priceMode === mode));
+      hoursField.style.display = priceMode === 'tm' ? 'block' : 'none';
+    }
+
+    function applyVoiceTranscript(transcript) {
+      const parsed = parseVoiceTranscript(transcript);
+      if (parsed.job) fieldJob.value = parsed.job;
+      if (parsed.title) fieldTitle.value = parsed.title;
+      if (parsed.requestedBy) fieldRequestedBy.value = parsed.requestedBy;
+      if (parsed.note) fieldNote.value = parsed.note;
+      if (parsed.pricingMode) setPriceMode(parsed.pricingMode);
+      if (parsed.hours) fieldHours.value = parsed.hours;
+      if (parsed.superintendent) fieldSuper.value = parsed.superintendent;
+      voicePanel.classList.add('active');
+      voiceTranscript.textContent = transcript;
+      voiceStatus.textContent = 'Voice note parsed into fields';
+      return parsed;
+    }
+
+    function updateVoiceUi(active, status, transcript = '') {
+      voicePanel.classList.toggle('active', active);
+      if (status) voiceStatus.textContent = status;
+      if (transcript) voiceTranscript.textContent = transcript;
+    }
+
+    function startVoiceCapture() {
+      updateVoiceUi(true, 'Listening...', 'Speak job, change, requester, hours, and superintendent.');
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        updateVoiceUi(true, 'Voice capture not supported in this browser', 'Use Chrome/Safari on localhost or HTTPS, or type the fields manually.');
+        showToast('Voice capture not supported here.');
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      let finalTranscript = '';
+      recognition.onresult = event => {
+        const pieces = [...event.results].map(result => result[0]?.transcript || '');
+        const liveTranscript = pieces.join(' ').trim();
+        voiceTranscript.textContent = liveTranscript || 'Listening...';
+        finalTranscript = [...event.results]
+          .filter(result => result.isFinal)
+          .map(result => result[0]?.transcript || '')
+          .join(' ')
+          .trim() || liveTranscript;
+      };
+      recognition.onerror = event => {
+        updateVoiceUi(true, 'Voice capture stopped', event.error ? `Mic error: ${event.error}. You can still type the fields manually.` : 'You can still type the fields manually.');
+        showToast('Mic could not capture voice.');
+      };
+      recognition.onend = () => {
+        if (finalTranscript) {
+          applyVoiceTranscript(finalTranscript);
+          showToast('Voice note filled the fields.');
+        } else {
+          updateVoiceUi(true, 'No voice detected', 'Try again or type the fields manually.');
+        }
+      };
+      try {
+        recognition.start();
+      } catch (error) {
+        updateVoiceUi(true, 'Voice capture unavailable', 'Browser blocked the microphone. Type the fields manually or try localhost/HTTPS.');
+      }
+    }
+
+    function capture(kind) {
+      lastCapture = kind === 'voice' ? 'Voice note' : 'Photo';
+      currentOrderId = `CO-${Date.now()}`;
+      detailsCapturePill.textContent = kind === 'voice' ? '🎙 Voice note captured' : '📷 Photo captured';
+      updateVoiceUi(kind === 'voice', kind === 'voice' ? 'Voice note ready' : '', kind === 'voice' ? 'Starting microphone...' : '');
+      showToast(`${lastCapture} captured. Add key fields.`);
+      route('details');
+      if (kind === 'voice') startVoiceCapture();
+    }
+
+    function todayLabel() {
+      return new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+    }
+
+    async function createPdf() {
+      const required = [fieldJob, fieldTitle, fieldRequestedBy];
+      const missing = required.find(field => !field.value.trim());
+      if (missing) {
+        missing.focus();
+        showToast('Fill the key fields first.');
+        return;
+      }
+      const title = fieldTitle.value.trim();
+      const job = fieldJob.value.trim();
+      const requestedBy = fieldRequestedBy.value.trim();
+      const note = fieldNote.value.trim() || 'Field evidence captured for PM review, approval, and billing backup.';
+      const pricing = pricingLabel();
+      const signoff = signoffLabel();
+      applyCompanyBranding();
+      captureType.textContent = lastCapture;
+      pdfTitle.textContent = title;
+      pdfJob.textContent = job;
+      pdfRequestedBy.textContent = requestedBy;
+      pdfNote.textContent = note;
+      pdfPricing.textContent = pricing;
+      pdfRevisedTotal.textContent = pricing;
+      pdfReasonLine.textContent = note;
+      pdfSignoff.textContent = signoff;
+      updateSignatureImages();
+      pdfDate.textContent = todayLabel();
+      pdfCapturedFrom.textContent = `${lastCapture} captured from the field. PDF backup generated from the key fields.`;
+      instantResult.classList.add('ready');
+      await saveChangeOrder(sharePayload());
+      showToast('PDF created and saved.');
+      route('pdf');
+    }
+
+    routeButtons.forEach(btn => btn.addEventListener('click', () => route(btn.dataset.route)));
+    captureButtons.forEach(btn => btn.addEventListener('click', () => capture(btn.dataset.capture)));
+    priceModeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        priceMode = btn.dataset.priceMode;
+        priceModeButtons.forEach(modeBtn => modeBtn.classList.toggle('active', modeBtn === btn));
+        hoursField.style.display = priceMode === 'tm' ? 'block' : 'none';
+        showToast(priceMode === 'tm' ? 'T&M hours enabled.' : 'Fixed price selected.');
+      });
+    });
+    function beginSignature(event) {
+      event.preventDefault();
+      signatureCanvas.setPointerCapture?.(event.pointerId);
+      activeStroke = [signaturePoint(event)];
+      drawSignatureCanvas();
+    }
+
+    function moveSignature(event) {
+      if (!activeStroke) return;
+      event.preventDefault();
+      activeStroke.push(signaturePoint(event));
+      drawSignatureCanvas();
+    }
+
+    function endSignature(event) {
+      if (!activeStroke) return;
+      event.preventDefault();
+      if (activeStroke.length > 1) signatureStrokes.push(activeStroke);
+      activeStroke = null;
+      drawSignatureCanvas();
+      updateSignatureImages();
+      if (superintendentSigned) showToast('Signature captured.');
+    }
+
+    signatureCanvas.addEventListener('pointerdown', beginSignature);
+    signatureCanvas.addEventListener('pointermove', moveSignature);
+    signatureCanvas.addEventListener('pointerup', endSignature);
+    signatureCanvas.addEventListener('pointercancel', endSignature);
+    signatureCanvas.addEventListener('pointerleave', endSignature);
+    clearSignatureBtn.addEventListener('click', clearSignature);
+    companyNameField.addEventListener('input', saveCompanyNameSetting);
+    adminEmailField.addEventListener('input', saveAdminEmailSetting);
+    loadCompanyNameSetting();
+    loadAdminEmailSetting();
+    window.addEventListener('resize', resizeSignatureCanvas);
+    fieldSuper.addEventListener('input', () => {
+      pdfSignoff.textContent = signoffLabel();
+      sharedApprovalName.textContent = `Superintendent signoff: ${fieldSuper.value.trim() || 'Superintendent'}`;
+    });
+    window.setTimeout(resizeSignatureCanvas, 0);
+    makePdfBtn.addEventListener('click', createPdf);
+    refreshOrdersBtn.addEventListener('click', loadChangeOrders);
+    changeOrdersList.addEventListener('click', event => {
+      const row = event.target.closest('[data-order-id]');
+      if (!row) return;
+      showToast('Saved change order selected.');
+    });
+
+    function sharePayload() {
+      const title = fieldTitle.value.trim() || 'Extra Work Ticket';
+      const job = fieldJob.value.trim() || 'Job not set';
+      const requestedBy = fieldRequestedBy.value.trim() || 'Requester not set';
+      const note = fieldNote.value.trim() || 'Field evidence captured for PM review, approval, and billing backup.';
+      const pricing = pricingLabel();
+      const superintendent = fieldSuper.value.trim() || 'Superintendent';
+      const signoff = signoffLabel();
+      const companyName = currentCompanyName();
+      const companyInitials = companyMark(companyName);
+      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'change-order';
+      if (!currentOrderId) currentOrderId = `CO-${Date.now()}`;
+      const orderNumber = currentOrderId;
+      const url = `https://app.stopfreework.com/pdf/${orderNumber}-${slug}`;
+      const fileName = `${orderNumber}-${slug}.pdf`;
+      return {
+        id: orderNumber,
+        number: orderNumber,
+        title,
+        job,
+        requestedBy,
+        note,
+        pricing,
+        superintendent,
+        signoff,
+        companyName,
+        companyInitials,
+        captureType: lastCapture,
+        status: superintendentSigned ? 'Signed' : 'Draft',
+        slug,
+        fileName,
+        url,
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function htmlEscape(value) {
+      return String(value ?? '').replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
+    }
+
+    function renderChangeOrders(orders) {
+      const list = Array.isArray(orders) ? orders : [];
+      orderCountBadge.textContent = `${list.length} CO${list.length === 1 ? '' : 's'}`;
+      if (!list.length) {
+        changeOrdersList.innerHTML = '<div class="settings-empty">No change orders saved yet.</div>';
+        return;
+      }
+      changeOrdersList.innerHTML = list.map(order => {
+        const when = order.updatedAt || order.createdAt || '';
+        const date = when ? new Date(when).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'No date';
+        return `<button class="order-row" type="button" data-order-id="${htmlEscape(order.id)}">
+          <strong>${htmlEscape(order.number || order.id)} · ${htmlEscape(order.title)}</strong>
+          <span>${htmlEscape(order.job)} · ${htmlEscape(order.pricing)} · ${htmlEscape(order.status || 'Draft')}</span>
+          <span>${htmlEscape(date)} · ${htmlEscape(order.requestedBy)} · ${htmlEscape(order.fileName || 'PDF ready')}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function localOrders() {
+      try { return JSON.parse(localStorage.getItem('stopfreeworkChangeOrders') || '[]'); }
+      catch (error) { return []; }
+    }
+
+    function setLocalOrders(orders) {
+      localStorage.setItem('stopfreeworkChangeOrders', JSON.stringify(orders));
+    }
+
+    async function saveChangeOrder(payload) {
+      const orders = localOrders().filter(order => order.id !== payload.id);
+      orders.unshift({ ...payload, updatedAt: new Date().toISOString() });
+      setLocalOrders(orders);
+      try {
+        const response = await fetch(`${API_BASE}/api/change-orders`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('Backend unavailable');
+        backendStatus.textContent = 'Connected';
+        return await response.json();
+      } catch (error) {
+        backendStatus.textContent = 'Local browser save only';
+        return { changeOrder: payload, changeOrders: orders, offline: true };
+      }
+    }
+
+    async function loadChangeOrders() {
+      backendStatus.textContent = 'Loading...';
+      try {
+        const response = await fetch(`${API_BASE}/api/change-orders`);
+        if (!response.ok) throw new Error('Backend unavailable');
+        const data = await response.json();
+        backendStatus.textContent = 'Connected';
+        renderChangeOrders(data.changeOrders || []);
+      } catch (error) {
+        backendStatus.textContent = 'Start backend for shared log';
+        renderChangeOrders(localOrders());
+      }
+    }
+
+    function buildTextMessage(payload) {
+      return [
+        `${payload.companyName || 'StopFreeWork'} Change Order PDF`,
+        `${payload.number || '#CO-0186'} · ${payload.title}`,
+        `Job: ${payload.job}`,
+        `Requested by: ${payload.requestedBy}`,
+        `Pricing: ${payload.pricing}`,
+        `Signoff: ${payload.signoff}`
+      ].join('\n');
+    }
+
+    async function textPdfFile(payload, file) {
+      const shareData = {
+        title: payload.fileName,
+        text: buildTextMessage(payload),
+        files: [file]
+      };
+      if (navigator.canShare?.(shareData) && navigator.share) {
+        await navigator.share(shareData);
+        return 'shared';
+      }
+      savePdfFile(file);
+      return 'downloaded';
+    }
+
+    function buildSharedDocument() {
+      const payload = sharePayload();
+      const fileName = payload.fileName;
+      applyCompanyBranding(payload.companyName);
+      sharedFileName.textContent = fileName;
+      sharedTitle.textContent = payload.title;
+      sharedJob.textContent = payload.job;
+      sharedRequestedBy.textContent = payload.requestedBy;
+      sharedPricing.textContent = payload.pricing;
+      sharedPricingTotal.textContent = payload.pricing;
+      sharedSignoff.textContent = payload.superintendent;
+      updateSignatureImages();
+      sharedDate.textContent = todayLabel();
+      sharedApprovalName.textContent = `Superintendent signoff: ${payload.superintendent}`;
+      sharedApprovalStatus.textContent = superintendentSigned ? 'Signed' : 'Pending';
+      sharedSummary.textContent = payload.note;
+      sharedCapturedFrom.textContent = `${lastCapture} captured from the field and packaged as a change order PDF for ${payload.job}.`;
+      const emailBody = `${payload.companyName} change order PDF document created and ready to send.\n\nAttached/Saved file: ${fileName}\n\n${payload.number} ${payload.title}\nJob: ${payload.job}\nRequested by: ${payload.requestedBy}\nPricing: ${payload.pricing}\nSuperintendent signoff: ${payload.signoff}\n\nSummary:\n${payload.note}\n\nPDF document:\n${payload.url}`;
+      emailPdfBtn.href = `mailto:?subject=${encodeURIComponent(`${payload.number} ${payload.title}`)}&body=${encodeURIComponent(emailBody)}`;
+      textPdfBtn.href = '#';
+      return payload;
+    }
+
+    function pdfEscape(value) {
+      return String(value).replace(/[\\()]/g, '\\$&');
+    }
+
+    function pdfSignatureCommands(x, y, width, height) {
+      if (!superintendentSigned) return [];
+      const commands = ['1.4 w 1 J 1 j'];
+      signatureStrokes.forEach(stroke => {
+        for (let index = 1; index < stroke.length; index += 1) {
+          const from = stroke[index - 1];
+          const to = stroke[index];
+          const x1 = (x + from.x * width).toFixed(2);
+          const y1 = (y + (1 - from.y) * height).toFixed(2);
+          const x2 = (x + to.x * width).toFixed(2);
+          const y2 = (y + (1 - to.y) * height).toFixed(2);
+          commands.push(`${x1} ${y1} m ${x2} ${y2} l S`);
+        }
+      });
+      commands.push('1 w 0 J 0 j');
+      return commands;
+    }
+
+    function buildPdfFile(payload) {
+      const fileName = payload.fileName;
+      const company = cleanCompanyName(payload.companyName);
+      const mark = payload.companyInitials || companyMark(company);
+      const text = (value, x, y, size = 10) => `BT /F1 ${size} Tf ${x} ${y} Td (${pdfEscape(value)}) Tj ET`;
+      const line = (x1, y1, x2, y2) => `${x1} ${y1} m ${x2} ${y2} l S`;
+      const rect = (x, y, w, h) => `${x} ${y} ${w} ${h} re S`;
+      const fillRect = (x, y, w, h, gray = .55) => `${gray} g ${x} ${y} ${w} ${h} re f 0 g`;
+      const summary = payload.note.length > 88 ? `${payload.note.slice(0, 85)}...` : payload.note;
+      const commands = [
+        text(mark, 55, 756, 8),
+        text(company.toUpperCase(), 55, 735, 24),
+        text('Change Order Desk / Field Documentation', 390, 746, 9),
+        text('Ticket #CO-0186', 390, 732, 9),
+        fillRect(120, 690, 372, 28),
+        text('CHANGE ORDER DRAFT', 150, 699, 24),
+        rect(210, 664, 205, 20),
+        text('THIS FORM IS FOR INTERNAL USE ONLY', 222, 670, 10),
+        text('Please email to PM / Purchasing', 232, 642, 11),
+        text('Supplier:', 55, 616, 11), line(115, 614, 282, 614), text(`${company} Field Crew`, 120, 618, 9),
+        text('Purchase Order #:', 320, 616, 11), line(430, 614, 555, 614), text('CO-0186', 435, 618, 9),
+        text('Date:', 55, 594, 11), line(95, 592, 235, 592), text(todayLabel(), 100, 596, 9),
+        text('Job:', 320, 594, 11), line(355, 592, 555, 592), text(payload.job, 360, 596, 9),
+        text('1.', 55, 568, 11), text('Cancel Order in its Entirety', 80, 568, 11), rect(315, 560, 20, 20),
+        text('2.', 55, 546, 11), text('Revise Purchase Order Lines as follows:', 80, 546, 11), rect(315, 538, 20, 20), text('X', 321, 543, 12),
+        rect(55, 390, 500, 132), line(105, 390, 105, 522), line(155, 390, 155, 522), line(430, 390, 430, 522),
+        line(55, 496, 555, 496), line(55, 474, 555, 474), line(55, 452, 555, 452), line(55, 430, 555, 430), line(55, 408, 555, 408),
+        text('LINE #', 68, 504, 9), text('QTY', 122, 504, 9), text('DESCRIPTION', 255, 504, 9), text('LINE REVISED PRICE', 448, 504, 8), text('(NO GST INCLUDED)', 452, 492, 8),
+        text('1', 75, 480, 9), text('1', 130, 480, 9), text(payload.title, 165, 480, 9), text(payload.pricing, 438, 480, 9),
+        text(summary, 165, 458, 8),
+        text(`${lastCapture} captured from the field; evidence attached.`, 165, 436, 8),
+        text('Current PO Total (excluding GST)', 55, 370, 10), line(230, 368, 430, 368),
+        text('Revised PO total (excluding GST)', 55, 350, 10), line(230, 348, 430, 348), text(payload.pricing, 235, 352, 8),
+        text('3. Revise Chartfields (speedcode, account) as indicated:', 55, 326, 11), line(55, 306, 555, 306), line(55, 286, 555, 286),
+        text('Reasons for Change/Additional Instructions/Comments:', 55, 260, 11), line(55, 240, 555, 240), text(summary, 60, 244, 8), line(55, 220, 555, 220), line(55, 200, 555, 200),
+        text('Department:', 55, 174, 11), line(220, 172, 465, 172),
+        text('Authorization:', 55, 144, 11), text('Budget Owner Name:', 55, 126, 10), line(220, 124, 465, 124), text(payload.superintendent, 225, 128, 9), text('(Print Name)', 312, 112, 8),
+        text('Budget Owner Signature:', 55, 92, 10), line(220, 90, 465, 90), ...pdfSignatureCommands(232, 92, 210, 30), text('(Signature)', 312, 76, 8),
+        line(55, 50, 555, 50), text(`Generated by ${company}`, 430, 38, 8)
+      ];
+      const stream = commands.join('\n');
+      const objects = [
+        '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
+        '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
+        '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj',
+        '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj',
+        `5 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj`
+      ];
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      objects.forEach(obj => {
+        offsets.push(pdf.length);
+        pdf += `${obj}\n`;
+      });
+      const xrefStart = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+      offsets.slice(1).forEach(offset => {
+        pdf += `${String(offset).padStart(10, '0')} 00000 n \n`;
+      });
+      pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+      return new File([pdf], fileName, { type: 'application/pdf' });
+    }
+
+    function savePdfFile(file) {
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = file.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function openEmailDraft() {
+      window.location.href = emailPdfBtn.href;
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+        reader.onerror = () => reject(reader.error || new Error('Could not read PDF'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function emailChangeOrderToAdmin(payload, file) {
+      const adminEmail = currentAdminEmail();
+      if (!isValidEmail(adminEmail)) {
+        route('settings');
+        adminEmailField.focus();
+        throw new Error('Add a valid admin email in Settings first.');
+      }
+      saveAdminEmailSetting();
+      const content = await fileToBase64(file);
+      const response = await fetch(`${API_BASE}/api/send-change-order-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          adminEmail,
+          changeOrder: payload,
+          attachment: {
+            filename: file.name,
+            content
+          }
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Could not send email');
+      return data;
+    }
+
+    shareBtn.addEventListener('click', () => {
+      buildSharedDocument();
+      showToast('Custom change order PDF built.');
+      route('share');
+    });
+
+    emailPdfBtn.addEventListener('click', async event => {
+      event.preventDefault();
+      const originalText = emailPdfBtn.textContent;
+      emailPdfBtn.textContent = 'Sending...';
+      emailPdfBtn.style.pointerEvents = 'none';
+      try {
+        const payload = buildSharedDocument();
+        const file = buildPdfFile(payload);
+        await emailChangeOrderToAdmin(payload, file);
+        backendStatus.textContent = 'Connected';
+        showToast('Sent to admin email.');
+      } catch (error) {
+        showToast(error.message || 'Email send failed.');
+      } finally {
+        emailPdfBtn.textContent = originalText;
+        emailPdfBtn.style.pointerEvents = '';
+      }
+    });
+
+    textPdfBtn.addEventListener('click', async event => {
+      event.preventDefault();
+      const originalText = textPdfBtn.textContent;
+      textPdfBtn.textContent = 'Preparing PDF...';
+      textPdfBtn.style.pointerEvents = 'none';
+      try {
+        const payload = buildSharedDocument();
+        const file = buildPdfFile(payload);
+        await saveChangeOrder(payload);
+        const result = await textPdfFile(payload, file);
+        showToast(result === 'shared' ? 'Choose Messages to text the PDF.' : 'PDF downloaded. Text it as an attachment.');
+      } catch (error) {
+        showToast(error.message || 'Could not prepare PDF text.');
+      } finally {
+        textPdfBtn.textContent = originalText;
+        textPdfBtn.style.pointerEvents = '';
+      }
+    });
+
+    copyShareBtn.addEventListener('click', async () => {
+      const payload = buildSharedDocument();
+      try {
+        await navigator.clipboard.writeText(payload.url);
+        showToast('Share link copied.');
+      } catch (error) {
+        showToast('Custom PDF is ready to send.');
+      }
+    });
+
+  </script>
+</body>
+</html>

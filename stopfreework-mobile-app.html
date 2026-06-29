@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StopFreeWork — Mobile App Prototype</title>
+  <meta name="description" content="Simplified mobile app prototype for StopFreeWork: capture extra work with photos and voice notes, generate tickets, and submit for approval." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F7F7F5;
+      --white: #FFFFFF;
+      --ink: #18181B;
+      --muted: #71717A;
+      --border: #E7E5E4;
+      --light: #F4F4F5;
+      --panel: #FFFFFF;
+      --paper: #F6F4EF;
+      --yellow: #F5A623;
+      --orange: #F97316;
+      --green: #2E7D32;
+      --red: #D92D20;
+      --unknown: #9CA3AF;
+      --line: #18181B;
+      --shadow: 0 24px 80px rgba(24,24,27,.14);
+      --soft-shadow: 0 1px 2px rgba(24,24,27,.04), 0 8px 24px rgba(24,24,27,.06);
+      --radius: 18px;
+      --display: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --condensed: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --body: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", monospace;
+      --phone-w: 390px;
+      --phone-h: 844px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(255,255,255,.9), transparent 34%),
+        linear-gradient(180deg, #FFFFFF 0%, var(--bg) 100%);
+      color: var(--ink);
+      font-family: var(--body);
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .stage {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(280px, 420px) minmax(390px, var(--phone-w));
+      gap: 54px;
+      align-items: center;
+      justify-content: center;
+      padding: 38px 24px;
+    }
+
+    .brief {
+      max-width: 420px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -.03em;
+      margin-bottom: 36px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(24,24,27,.08);
+      background: var(--white);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 700;
+      box-shadow: var(--soft-shadow);
+      color: var(--ink);
+      border-radius: 14px;
+    }
+
+    h1 {
+      font-family: var(--display);
+      font-size: clamp(54px, 7vw, 86px);
+      line-height: .95;
+      letter-spacing: -.08em;
+      text-transform: none;
+      margin: 0 0 18px;
+    }
+
+    .brief p {
+      font-size: 19px;
+      font-weight: 650;
+      line-height: 1.35;
+      color: #302d27;
+      margin: 0 0 24px;
+    }
+
+    .principles {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .principles li {
+      border: 1px solid var(--border);
+      background: var(--white);
+      padding: 14px 16px;
+      font-weight: 600;
+      box-shadow: var(--soft-shadow);
+      border-radius: var(--radius);
+      color: #222;
+    }
+
+    .phone {
+      width: min(100%, var(--phone-w));
+      height: min(var(--phone-h), calc(100vh - 48px));
+      min-height: 720px;
+      border: 1px solid rgba(24,24,27,.08);
+      border-radius: 44px;
+      background: #111113;
+      box-shadow: 0 34px 100px rgba(24,24,27,.24);
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen {
+      height: 100%;
+      border: 0;
+      border-radius: 34px;
+      overflow: hidden;
+      background: #FAFAF9;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .app-top {
+      background: rgba(255,255,255,.92);
+      color: var(--ink);
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid rgba(24,24,27,.06);
+    }
+
+    .status {
+      display: flex;
+      justify-content: space-between;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      opacity: .92;
+    }
+
+    .app-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .app-title strong {
+      font-weight: 800;
+      text-transform: none;
+      letter-spacing: -.04em;
+    }
+
+    .job-chip {
+      border: 1px solid rgba(24,24,27,.08);
+      color: var(--ink);
+      background: var(--light);
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      border-radius: 999px;
+    }
+
+    .content {
+      overflow-y: auto;
+      padding: 16px;
+      scrollbar-width: none;
+    }
+    .content::-webkit-scrollbar { display: none; }
+
+    .page { display: none; animation: pop .18s ease-out; }
+    .page.active { display: block; }
+    @keyframes pop { from { opacity: .5; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: .12em;
+      margin: 0 0 8px;
+    }
+
+    h2 {
+      font-family: var(--display);
+      font-size: 38px;
+      line-height: 1.02;
+      letter-spacing: -.055em;
+      text-transform: none;
+      margin: 0 0 18px;
+    }
+
+    h3 {
+      font-family: var(--condensed);
+      font-size: 20px;
+      line-height: 1.15;
+      letter-spacing: -.025em;
+      text-transform: none;
+      margin: 0 0 8px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-weight: 500;
+      margin: 0 0 16px;
+      line-height: 1.55;
+    }
+
+    .card {
+      border: 1px solid rgba(24,24,27,.07);
+      background: var(--panel);
+      box-shadow: var(--soft-shadow);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .ticket-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      border-bottom: 1px solid rgba(24,24,27,.07);
+      padding: 12px 0;
+    }
+    .ticket-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .ticket-row:first-child { padding-top: 0; }
+
+    .label {
+      font-family: var(--mono);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 3px;
+    }
+
+    .value {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid rgba(24,24,27,.08);
+      background: var(--light);
+      color: var(--ink);
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      white-space: nowrap;
+      border-radius: 999px;
+    }
+
+    .badge.green { background: rgba(46,125,50,.1); color: var(--green); border-color: rgba(46,125,50,.35); }
+    .badge.gray { background: var(--light); color: var(--muted); }
+    .badge.orange { background: rgba(249,115,22,.1); color: var(--orange); border-color: rgba(249,115,22,.35); }
+
+    .btn {
+      min-height: 50px;
+      border: 0;
+      background: var(--ink);
+      color: var(--white);
+      padding: 13px 16px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: -.01em;
+      box-shadow: 0 1px 2px rgba(24,24,27,.12), 0 8px 20px rgba(24,24,27,.10);
+      border-radius: 16px;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn.yellow { background: var(--ink); color: var(--white); }
+    .btn.secondary { background: var(--white); color: var(--ink); border: 1px solid rgba(24,24,27,.08); box-shadow: 0 1px 2px rgba(24,24,27,.04); }
+    .btn.small { width: auto; min-height: 36px; padding: 8px 10px; font-size: 12px; box-shadow: none; border-radius: 12px; }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .big-capture {
+      border: 1px solid rgba(24,24,27,.08);
+      background: var(--white);
+      box-shadow: var(--soft-shadow);
+      border-radius: 22px;
+      padding: 20px;
+      text-align: left;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .big-capture::before {
+      content: "RECOMMENDED ACTION";
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .big-capture span {
+      display: block;
+      font-family: var(--condensed);
+      font-size: 32px;
+      line-height: 1.05;
+      text-transform: none;
+      letter-spacing: -.05em;
+      font-weight: 800;
+    }
+    .big-capture small {
+      display: block;
+      margin-top: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .photo-box {
+      aspect-ratio: 1;
+      border: 1px solid var(--border);
+      background:
+        linear-gradient(135deg, rgba(17,17,17,.06), transparent),
+        repeating-linear-gradient(45deg, #F1F1F1, #F1F1F1 8px, #FFFFFF 8px, #FFFFFF 16px);
+      position: relative;
+    }
+    .photo-box::after {
+      content: attr(data-label);
+      position: absolute;
+      left: 4px;
+      bottom: 4px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 2px 4px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 8px;
+      font-weight: 900;
+    }
+
+    .capture-step {
+      border: 1px solid rgba(24,24,27,.08);
+      background: var(--panel);
+      margin-bottom: 12px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border-radius: 18px;
+      box-shadow: var(--soft-shadow);
+    }
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      background: var(--light);
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .form-field {
+      margin-bottom: 12px;
+    }
+    .input, .textarea, .select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--white);
+      min-height: 46px;
+      padding: 10px;
+      font-weight: 500;
+      outline: none;
+      border-radius: var(--radius);
+    }
+    .textarea { min-height: 94px; resize: none; }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--line); box-shadow: 0 0 0 3px rgba(17,17,17,.06); }
+
+    .estimate-card {
+      display: grid;
+      gap: 12px;
+    }
+    .estimate-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--light);
+      padding: 5px;
+      border-radius: 16px;
+    }
+    .estimate-option {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 12px;
+      min-height: 38px;
+      font-weight: 750;
+      letter-spacing: -.01em;
+    }
+    .estimate-option.active {
+      background: var(--white);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(24,24,27,.08), 0 8px 18px rgba(24,24,27,.06);
+    }
+    .cost-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .estimate-field label {
+      display: block;
+      margin-bottom: 6px;
+    }
+    .fixed-only { display: none; }
+    .estimate-card.fixed-mode .tm-only { display: none; }
+    .estimate-card.fixed-mode .fixed-only { display: block; }
+    .cost-output {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+      background: #18181B;
+      color: var(--white);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .cost-output .label { color: rgba(255,255,255,.58); }
+    .cost-total {
+      font-size: 30px;
+      line-height: 1;
+      font-weight: 850;
+      letter-spacing: -.055em;
+      white-space: nowrap;
+    }
+    .cost-breakdown {
+      font-size: 12px;
+      line-height: 1.35;
+      color: rgba(255,255,255,.68);
+      font-weight: 550;
+    }
+
+    .recorder {
+      border: 1px solid var(--line);
+      background: var(--ink);
+      color: var(--white);
+      padding: 14px;
+      margin-bottom: 14px;
+      border-radius: var(--radius);
+    }
+    .wave {
+      height: 44px;
+      display: flex;
+      align-items: end;
+      gap: 5px;
+      margin: 10px 0 0;
+    }
+    .wave span {
+      width: 9px;
+      background: var(--yellow);
+      border: 1px solid var(--panel);
+      height: 20px;
+    }
+    .recording .wave span { animation: wave .55s ease-in-out infinite alternate; }
+    .recording .wave span:nth-child(2n) { animation-delay: .1s; background: var(--orange); }
+    .recording .wave span:nth-child(3n) { animation-delay: .22s; }
+    @keyframes wave { from { height: 12px; } to { height: 40px; } }
+
+    .ticket-preview {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      margin-bottom: 14px;
+      box-shadow: var(--soft-shadow);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .ticket-preview .head {
+      background: var(--light);
+      border-bottom: 1px solid var(--border);
+      padding: 12px;
+      font-family: var(--condensed);
+      font-size: 22px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .ticket-preview .body { padding: 12px; }
+    .ticket-field {
+      display: grid;
+      gap: 4px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .ticket-field:last-child { border-bottom: 0; }
+
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      border-top: 1px solid rgba(24,24,27,.06);
+      background: rgba(255,255,255,.92);
+      padding: 8px;
+    }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      min-height: 58px;
+      padding: 8px 4px;
+      font-family: var(--body);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: none;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      border-radius: 16px;
+    }
+    .nav-btn:last-child { border-right: 0; }
+    .nav-btn.active { background: var(--ink); color: var(--white); box-shadow: 0 8px 18px rgba(24,24,27,.12); }
+    .nav-btn b { display: block; font-size: 18px; line-height: 1.1; font-family: Inter, sans-serif; margin-bottom: 2px; }
+
+    .approval-total {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+      border: 1px solid var(--line);
+      background: var(--white);
+      padding: 14px;
+      margin-bottom: 14px;
+      border-radius: var(--radius);
+      box-shadow: var(--soft-shadow);
+    }
+    .approval-total strong {
+      font-family: var(--display);
+      font-size: 46px;
+      line-height: .9;
+      font-weight: 400;
+    }
+    .approval-amount {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 90px;
+      background: var(--ink);
+      color: var(--panel);
+      border: 2px solid var(--line);
+      padding: 12px;
+      font-weight: 850;
+      box-shadow: 4px 4px 0 rgba(0,0,0,.18);
+      display: none;
+      z-index: 5;
+    }
+    .toast.show { display: block; }
+
+    .signature {
+      height: 86px;
+      border: 1px dashed var(--unknown);
+      background: var(--white);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin: 10px 0 14px;
+      border-radius: var(--radius);
+    }
+
+    .empty {
+      border: 2px dashed var(--line);
+      background: rgba(255,255,255,.35);
+      padding: 22px 14px;
+      text-align: center;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .ticket-list { padding: 0; overflow: hidden; }
+    .ticket-button {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      text-align: left;
+      padding: 13px 12px;
+      margin: 0;
+    }
+    .ticket-button:last-child { border-bottom: 0; }
+    .ticket-button:hover, .ticket-button:focus {
+      background: var(--light);
+      outline: none;
+    }
+
+    .pdf-toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .share-panel {
+      display: none;
+      border: 1px solid var(--line);
+      background: var(--white);
+      box-shadow: var(--soft-shadow);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .share-panel.open { display: block; }
+    .share-panel-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .share-panel-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+    .share-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .share-option {
+      min-height: 44px;
+      border: 1px solid var(--border);
+      background: var(--light);
+      color: var(--ink);
+      border-radius: var(--radius);
+      padding: 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .share-option.primary { background: var(--ink); color: var(--white); border-color: var(--line); }
+    .share-link {
+      margin-top: 10px;
+      border: 1px dashed var(--unknown);
+      background: var(--bg);
+      padding: 8px;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .pdf-doc {
+      background: var(--white);
+      border: 1px solid var(--border);
+      box-shadow: var(--soft-shadow);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-size: 12px;
+    }
+    .pdf-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .pdf-brand {
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -.02em;
+      font-size: 18px;
+    }
+    .pdf-id {
+      border: 1px solid var(--border);
+      background: var(--light);
+      padding: 6px 7px;
+      font-family: var(--mono);
+      font-weight: 600;
+      white-space: nowrap;
+      letter-spacing: .06em;
+    }
+    .pdf-title {
+      font-family: var(--display);
+      font-size: 38px;
+      line-height: .92;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .pdf-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .pdf-meta div {
+      padding: 8px;
+      border-right: 1px solid var(--border);
+      min-width: 0;
+    }
+    .pdf-meta div:last-child { border-right: 0; }
+    .pdf-meta span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 8px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: .08em;
+      margin-bottom: 3px;
+    }
+    .pdf-meta strong { font-size: 10px; line-height: 1.05; display: block; }
+    .pdf-section {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 0;
+    }
+    .pdf-section h4 {
+      margin: 0 0 5px;
+      font-family: var(--mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .pdf-section p {
+      margin: 0;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+    .pdf-section.two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .photo-grid.compact { margin: 4px 0 0; }
+    .photo-grid.compact .photo-box { aspect-ratio: 1.2 / .86; }
+    .pdf-signature {
+      display: grid;
+      grid-template-columns: 1fr 105px;
+      border: 1px solid var(--border);
+      margin-top: 12px;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .pdf-signature div {
+      min-height: 48px;
+      padding: 8px;
+      font-family: var(--mono);
+      font-size: 8px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+    }
+    .pdf-signature div:first-child { border-right: 1px solid var(--border); }
+
+    @media (max-width: 920px) {
+      .stage { grid-template-columns: 1fr; gap: 28px; padding-top: 24px; }
+      .brief { max-width: var(--phone-w); margin: 0 auto; }
+      .brief .principles { display: none; }
+      .brand { margin-bottom: 16px; }
+      h1 { font-size: 66px; }
+      .brief p { font-size: 16px; margin-bottom: 0; }
+      .phone { margin: 0 auto; }
+    }
+
+    @media (max-width: 450px) {
+      .stage { padding: 0; }
+      .brief { display: none; }
+      .phone {
+        width: 100vw;
+        height: 100vh;
+        min-height: 0;
+        border-radius: 0;
+        border: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      .screen { border: 0; border-radius: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="brief" aria-label="Prototype brief">
+      <div class="brand"><span class="brand-mark">SF</span><span>StopFreeWork</span></div>
+      <h1>Simplified mobile app.</h1>
+      <p>A field-first prototype for the core workflow: capture extra work before it becomes a billing-day argument.</p>
+      <ul class="principles">
+        <li>One primary action: create an extra work ticket.</li>
+        <li>Minimal typing: job, photos, voice note, review.</li>
+        <li>Office-ready output: approval and invoice backup.</li>
+      </ul>
+    </section>
+
+    <section class="phone" aria-label="StopFreeWork mobile app prototype">
+      <div class="screen">
+        <header class="app-top">
+          <div class="status"><span>9:41</span><span>LTE · 87%</span></div>
+          <div class="app-title">
+            <strong>StopFreeWork</strong>
+            <button class="job-chip" data-route="capture" aria-label="Current job">Sun Valley TI</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="page active" id="home">
+            <p class="kicker">Field dashboard</p>
+            <h2>Capture the extra before it disappears.</h2>
+            <button class="big-capture" data-route="capture">
+              <span>New ticket</span>
+              <small>Capture photos + voice note</small>
+            </button>
+            <button class="btn secondary" data-route="approvals">View pending approvals</button>
+            <div style="height:10px"></div>
+            <button class="btn secondary" data-route="tickets">Open ticket log</button>
+
+            <article class="card">
+              <div class="ticket-row">
+                <div><div class="label">Needs review</div><div class="value">Conference room outlets</div></div>
+                <span class="badge orange">Draft</span>
+              </div>
+              <div class="ticket-row">
+                <div><div class="label">Sent to GC</div><div class="value">Duct relocation — Suite 204</div></div>
+                <span class="badge">Pending</span>
+              </div>
+              <div class="ticket-row">
+                <div><div class="label">Approved</div><div class="value">Hidden plumbing condition</div></div>
+                <span class="badge green">Bill</span>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3>Today’s habit</h3>
+              <p class="sub" style="margin-bottom:0;">If it was outside the original scope, ticket it before you leave the job.</p>
+            </article>
+          </section>
+
+          <section class="page" id="capture">
+            <p class="kicker">New ticket</p>
+            <h2>What changed?</h2>
+            <article class="card">
+              <div class="ticket-row"><div><div class="label">Job</div><div class="value">Sun Valley TI — Conference Room</div></div><span class="badge">CO</span></div>
+              <div class="ticket-row"><div><div class="label">Default note</div><div class="value">Owner requested added outlets after layout approval.</div></div></div>
+            </article>
+
+            <button class="capture-step" data-action="photos">
+              <span class="step-num">01</span>
+              <span><strong>Add photos</strong><br><small>Before, work, done</small></span>
+              <span class="badge gray" id="photoCount">0</span>
+            </button>
+
+            <button class="capture-step" data-route="voice">
+              <span class="step-num">02</span>
+              <span><strong>Add voice note</strong><br><small>Say what happened</small></span>
+              <span class="badge gray" id="voiceStatus">None</span>
+            </button>
+
+            <article class="card estimate-card" id="estimateCard">
+              <div>
+                <div class="label">Pricing</div>
+                <h3 style="margin-bottom:4px;">Price it.</h3>
+                <p class="sub" style="margin-bottom:0;">Hours + T&M rate or fixed amount.</p>
+              </div>
+              <div class="estimate-toggle" aria-label="Pricing type">
+                <button class="estimate-option active" data-estimate-mode="tm">T&M</button>
+                <button class="estimate-option" data-estimate-mode="fixed">Fixed</button>
+              </div>
+              <div class="cost-grid">
+                <div class="estimate-field">
+                  <label class="label" for="estimatedHours">Est. hours</label>
+                  <input class="input" id="estimatedHours" type="number" min="0" step="0.25" value="5" inputmode="decimal">
+                </div>
+                <div class="estimate-field tm-only">
+                  <label class="label" for="laborRate">Rate / hr</label>
+                  <input class="input" id="laborRate" type="number" min="0" step="5" value="125" inputmode="decimal">
+                </div>
+                <div class="estimate-field fixed-only">
+                  <label class="label" for="fixedAmount">Fixed amount</label>
+                  <input class="input" id="fixedAmount" type="number" min="0" step="25" value="850" inputmode="decimal">
+                </div>
+              </div>
+              <div class="cost-output" aria-live="polite">
+                <div>
+                  <div class="label">CO cost</div>
+                  <div class="cost-breakdown" id="costBreakdown">5 hrs × $125/hr</div>
+                </div>
+                <div class="cost-total" id="costEstimate">$625</div>
+              </div>
+            </article>
+
+            <button class="btn yellow" data-route="review">Generate ticket</button>
+          </section>
+
+          <section class="page" id="voice">
+            <p class="kicker">Voice capture</p>
+            <h2>Say what happened.</h2>
+            <p class="sub">No report writing from the tailgate. Talk like you would text the PM.</p>
+            <div class="recorder" id="recorder">
+              <div class="label" style="color:#d9d3c7;">Sample voice note</div>
+              <div class="value" id="voiceText" style="color:#fffdf7;">“Owner asked us to add two outlets in the conference room. Wall was already framed. Jake and Miguel spent two and a half hours each. Used MC, boxes, receptacles, and plates.”</div>
+              <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            </div>
+            <button class="btn yellow" id="recordBtn">Start recording</button>
+            <div style="height:10px"></div>
+            <button class="btn secondary" data-route="capture">Save voice note</button>
+          </section>
+
+          <section class="page" id="review">
+            <p class="kicker">AI draft</p>
+            <h2>Review before sending.</h2>
+            <div class="ticket-preview">
+              <div class="head">Extra Work Ticket — Conference Room Outlets</div>
+              <div class="body">
+                <div class="ticket-field"><div class="label">Reason</div><div class="value">Owner-requested change after original layout approval.</div></div>
+                <div class="ticket-field"><div class="label">Description</div><div class="value">Install two additional outlets in conference room after wall framing was complete.</div></div>
+                <div class="ticket-field"><div class="label">Labor</div><div class="value" id="reviewLaborValue">Jake + Miguel · 2.5 hrs each · 5 total labor hours.</div></div>
+                <div class="ticket-field"><div class="label">Pricing</div><div class="value" id="reviewCostValue">T&M estimate · $810</div></div>
+                <div class="ticket-field"><div class="label">Materials</div><div class="value">MC cable, outlet boxes, receptacles, plates, connectors, consumables.</div></div>
+                <div class="ticket-field"><div class="label">Billing backup</div><div class="value">Photos show existing wall condition, outlet locations, routing, and completed install.</div></div>
+              </div>
+            </div>
+            <button class="btn yellow" data-route="approval">Send for approval</button>
+            <div style="height:10px"></div>
+            <button class="btn secondary" data-route="capture">Edit ticket</button>
+          </section>
+
+          <section class="page" id="approval">
+            <p class="kicker">Approval</p>
+            <h2>Get signoff while it is fresh.</h2>
+            <article class="card">
+              <div class="ticket-row"><div><div class="label">Ticket</div><div class="value">Conference Room Outlets</div></div><span class="badge">#CO-0184</span></div>
+              <div class="ticket-row"><div><div class="label">Amount</div><div class="value" id="approvalAmountValue">T&M estimate · $810</div></div><span class="badge gray" id="approvalPricingMode">T&M</span></div>
+              <div class="ticket-row"><div><div class="label">Status</div><div class="value">Ready for customer / GC acknowledgement</div></div><span class="badge orange">Send</span></div>
+            </article>
+            <div class="label">Signature / approval box</div>
+            <div class="signature">Tap to sign or send link</div>
+            <button class="btn yellow" id="approveBtn">Mark approved</button>
+            <div style="height:10px"></div>
+            <button class="btn secondary" data-route="tickets">Save to ticket log</button>
+          </section>
+
+          <section class="page" id="approvals">
+            <p class="kicker">Pending approvals</p>
+            <h2>Change orders waiting on signoff.</h2>
+            <div class="approval-total" aria-label="Pending change order approval summary">
+              <div>
+                <div class="label">Open approvals</div>
+                <strong>3</strong>
+              </div>
+              <div class="approval-amount">$7,850<br><span class="label" style="margin:4px 0 0;">At risk</span></div>
+            </div>
+            <article class="card ticket-list">
+              <button class="ticket-row ticket-button" data-route="approval">
+                <div><div class="label">#CO-0184 · Customer / GC</div><div class="value">Conference room outlets</div></div><span class="badge orange">Needs signoff</span>
+              </button>
+              <button class="ticket-row ticket-button" data-open-pdf="co0183">
+                <div><div class="label">#CO-0183 · GC review</div><div class="value">Duct relocation — Suite 204</div></div><span class="badge">Pending</span>
+              </button>
+              <button class="ticket-row ticket-button" data-open-pdf="co0185">
+                <div><div class="label">#CO-0185 · PM pricing</div><div class="value">Owner-added data drops</div></div><span class="badge gray">Price</span>
+              </button>
+            </article>
+            <article class="card">
+              <h3>Approval rule</h3>
+              <p class="sub" style="margin-bottom:0;">Anything extra stays here until someone signs, rejects, or sends it back for pricing.</p>
+            </article>
+          </section>
+
+          <section class="page" id="tickets">
+            <p class="kicker">Ticket log</p>
+            <h2>All extra work.</h2>
+            <article class="card ticket-list">
+              <button class="ticket-row ticket-button" data-open-pdf="co0184">
+                <div><div class="label">#CO-0184 · Today</div><div class="value">Conference room outlets</div></div><span class="badge orange" id="logStatus">Draft</span>
+              </button>
+              <button class="ticket-row ticket-button" data-open-pdf="co0183">
+                <div><div class="label">#CO-0183 · Yesterday</div><div class="value">Duct relocation — Suite 204</div></div><span class="badge">Pending</span>
+              </button>
+              <button class="ticket-row ticket-button" data-open-pdf="co0182">
+                <div><div class="label">#CO-0182 · Friday</div><div class="value">Hidden plumbing condition</div></div><span class="badge green">Bill</span>
+              </button>
+            </article>
+            <p class="sub">Tap any ticket to open the saved PDF document.</p>
+            <button class="btn yellow" data-route="capture">Create another ticket</button>
+          </section>
+
+          <section class="page" id="pdf">
+            <p class="kicker">Saved PDF</p>
+            <h2>Billing document.</h2>
+            <div class="pdf-toolbar">
+              <button class="btn small secondary" data-route="tickets">← Back</button>
+              <button class="btn small yellow" id="sharePdfBtn">Share PDF</button>
+            </div>
+            <section class="share-panel" id="sharePanel" aria-label="External PDF sharing options">
+              <div class="share-panel-head">
+                <div>
+                  <div class="share-panel-title">External sharing</div>
+                  <div class="sub" style="margin:4px 0 0; font-size:12px; line-height:1.35;">Send the saved billing document to the GC, customer, PM, or accounting.</div>
+                </div>
+                <button class="btn small secondary" id="closeShareBtn" aria-label="Close share options">×</button>
+              </div>
+              <div class="share-grid">
+                <button class="share-option primary" id="nativeShareBtn">System share</button>
+                <a class="share-option" id="emailShareLink" href="#">Email PDF</a>
+                <a class="share-option" id="textShareLink" href="#">Text link</a>
+                <button class="share-option" id="copyShareLink">Copy link</button>
+              </div>
+              <div class="share-link" id="shareUrl">https://app.stopfreework.com/pdf/CO-0184</div>
+            </section>
+            <article class="pdf-doc" aria-label="Saved PDF preview">
+              <header class="pdf-head">
+                <div>
+                  <div class="pdf-brand">StopFreeWork</div>
+                  <div class="label">Extra Work Ticket</div>
+                </div>
+                <div class="pdf-id" id="pdfId">#CO-0184</div>
+              </header>
+              <div class="pdf-title" id="pdfTitle">Conference Room Outlets</div>
+              <div class="pdf-meta">
+                <div><span>Job</span><strong id="pdfJob">Sun Valley TI</strong></div>
+                <div><span>Date</span><strong id="pdfDate">Today</strong></div>
+                <div><span>Status</span><strong id="pdfStatus">Ready to Bill</strong></div>
+              </div>
+              <section class="pdf-section">
+                <h4>Change Order Amount</h4>
+                <p id="pdfAmount">T&M estimate · $810</p>
+              </section>
+              <section class="pdf-section">
+                <h4>Reason for Extra Work</h4>
+                <p id="pdfReason">Owner requested two additional outlets after the original layout was approved.</p>
+              </section>
+              <section class="pdf-section">
+                <h4>Work Performed</h4>
+                <p id="pdfWork">Installed two outlets in the conference room after wall framing was complete.</p>
+              </section>
+              <section class="pdf-section two-col">
+                <div><h4>Labor</h4><p id="pdfLabor">Jake + Miguel · 2.5 hrs each · 5 total labor hours.</p></div>
+                <div><h4>Materials</h4><p id="pdfMaterials">MC cable, boxes, receptacles, plates, connectors.</p></div>
+              </section>
+              <section class="pdf-section">
+                <h4>Photo Evidence</h4>
+                <div class="photo-grid compact">
+                  <div class="photo-box" data-label="BEFORE"></div>
+                  <div class="photo-box" data-label="WORK"></div>
+                  <div class="photo-box" data-label="DONE"></div>
+                </div>
+              </section>
+              <section class="pdf-signature">
+                <div>Customer / GC Approval</div>
+                <div>Signature</div>
+              </section>
+            </article>
+          </section>
+        </div>
+
+        <nav class="bottom-nav" aria-label="App navigation">
+          <button class="nav-btn active" data-route="home"><b>⌂</b>Home</button>
+          <button class="nav-btn" data-route="capture"><b>＋</b>New</button>
+          <button class="nav-btn" data-route="approvals"><b>!</b>Pending</button>
+        </nav>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </section>
+  </main>
+
+  <script>
+    const pages = [...document.querySelectorAll('.page')];
+    const navButtons = [...document.querySelectorAll('.nav-btn')];
+    const routeButtons = [...document.querySelectorAll('[data-route]')];
+    const toast = document.getElementById('toast');
+    const photoCount = document.getElementById('photoCount');
+    const voiceStatus = document.getElementById('voiceStatus');
+    const recorder = document.getElementById('recorder');
+    const recordBtn = document.getElementById('recordBtn');
+    const approveBtn = document.getElementById('approveBtn');
+    const sharePdfBtn = document.getElementById('sharePdfBtn');
+    const sharePanel = document.getElementById('sharePanel');
+    const closeShareBtn = document.getElementById('closeShareBtn');
+    const nativeShareBtn = document.getElementById('nativeShareBtn');
+    const emailShareLink = document.getElementById('emailShareLink');
+    const textShareLink = document.getElementById('textShareLink');
+    const copyShareLink = document.getElementById('copyShareLink');
+    const shareUrl = document.getElementById('shareUrl');
+    const logStatus = document.getElementById('logStatus');
+    const estimateCard = document.getElementById('estimateCard');
+    const estimateModeButtons = [...document.querySelectorAll('[data-estimate-mode]')];
+    const estimatedHours = document.getElementById('estimatedHours');
+    const laborRate = document.getElementById('laborRate');
+    const fixedAmount = document.getElementById('fixedAmount');
+    const costEstimate = document.getElementById('costEstimate');
+    const costBreakdown = document.getElementById('costBreakdown');
+    const reviewLaborValue = document.getElementById('reviewLaborValue');
+    const reviewCostValue = document.getElementById('reviewCostValue');
+    const approvalAmountValue = document.getElementById('approvalAmountValue');
+    const approvalPricingMode = document.getElementById('approvalPricingMode');
+    const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+    const pdfData = {
+      co0184: {
+        id: '#CO-0184', title: 'Conference Room Outlets', job: 'Sun Valley TI', date: 'Today', status: 'Ready to Bill',
+        amount: 'T&M estimate · $810',
+        reason: 'Owner requested two additional outlets after the original layout was approved.',
+        work: 'Installed two additional outlets in conference room after wall framing was complete.',
+        labor: 'Jake + Miguel · 2.5 hrs each · 5 total labor hours.',
+        materials: 'MC cable, outlet boxes, receptacles, plates, connectors, consumables.'
+      },
+      co0183: {
+        id: '#CO-0183', title: 'Duct Relocation — Suite 204', job: 'Hailey Service Call', date: 'Yesterday', status: 'Pending Approval',
+        amount: 'T&M estimate · $1,250',
+        reason: 'Framing conflict prevented the planned duct route above suite 204.',
+        work: 'Relocated branch duct, added fittings, adjusted supports, and resecured the run.',
+        labor: 'Approx. 4 crew hours pending PM review.',
+        materials: 'Added fittings, strapping, fasteners, and related consumables.'
+      },
+      co0185: {
+        id: '#CO-0185', title: 'Owner-Added Data Drops', job: 'Sun Valley TI', date: 'Today', status: 'Pricing Needed',
+        amount: 'Fixed price option · $2,400',
+        reason: 'Owner requested additional data drops outside the approved low-voltage scope.',
+        work: 'Marked locations, documented ceiling access, and captured photos for PM pricing.',
+        labor: 'Field time captured; office pricing needed before sending for approval.',
+        materials: 'Data boxes, conduit pathway allowance, cable, plates, and supports pending final count.'
+      },
+      co0182: {
+        id: '#CO-0182', title: 'Hidden Plumbing Condition', job: 'Ketchum Remodel', date: 'Friday', status: 'Ready to Bill',
+        amount: 'Approved T&M · $3,200',
+        reason: 'Existing line was not located where expected after wall was opened.',
+        work: 'Exposed wall, located existing line, rerouted connection, and documented site approval.',
+        labor: 'Labor confirmed by field ticket and ready for invoice backup.',
+        materials: 'Pipe, fittings, connection materials, patch-related consumables.'
+      }
+    };
+    let photosAdded = false;
+    let recording = false;
+    let currentPdfKey = 'co0184';
+    let estimateMode = 'tm';
+
+    function safeNumber(input) {
+      const value = Number.parseFloat(input.value);
+      return Number.isFinite(value) && value > 0 ? value : 0;
+    }
+
+    function currentEstimate() {
+      const hours = safeNumber(estimatedHours);
+      const rate = safeNumber(laborRate);
+      const fixed = safeNumber(fixedAmount);
+      if (estimateMode === 'fixed') {
+        return {
+          mode: 'Fixed',
+          amount: fixed,
+          hours,
+          label: `Fixed price option · ${money.format(fixed)}`,
+          breakdown: hours > 0 ? `${formatHours(hours)} estimated hrs captured for backup` : 'Fixed amount entered by PM / office'
+        };
+      }
+      const amount = hours * rate;
+      return {
+        mode: 'T&M',
+        amount,
+        hours,
+        label: `T&M estimate · ${money.format(amount)}`,
+        breakdown: `${formatHours(hours)} hrs × ${money.format(rate)}/hr`
+      };
+    }
+
+    function formatHours(hours) {
+      return Number.isInteger(hours) ? String(hours) : String(hours).replace(/0+$/, '').replace(/\.$/, '');
+    }
+
+    function updateEstimate() {
+      const estimate = currentEstimate();
+      const hoursText = formatHours(estimate.hours);
+      costEstimate.textContent = money.format(estimate.amount);
+      costBreakdown.textContent = estimate.breakdown;
+      reviewLaborValue.textContent = estimate.hours > 0
+        ? `Jake + Miguel · estimated ${hoursText} total labor hours.`
+        : 'Labor hours not entered yet.';
+      reviewCostValue.textContent = estimate.label;
+      approvalAmountValue.textContent = estimate.label;
+      approvalPricingMode.textContent = estimate.mode;
+      pdfData.co0184.amount = estimate.label;
+      pdfData.co0184.labor = reviewLaborValue.textContent;
+    }
+
+    function setEstimateMode(mode) {
+      estimateMode = mode;
+      estimateCard.classList.toggle('fixed-mode', mode === 'fixed');
+      estimateModeButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.estimateMode === mode));
+      updateEstimate();
+    }
+
+    function currentSharePayload() {
+      const data = pdfData[currentPdfKey] || pdfData.co0184;
+      const cleanId = data.id.replace('#', '');
+      const url = `https://app.stopfreework.com/pdf/${cleanId}`;
+      return {
+        data,
+        url,
+        title: `${data.id} ${data.title} — Extra Work PDF`,
+        text: `${data.id} ${data.title} for ${data.job}. Status: ${data.status}. Saved PDF billing backup: ${url}`
+      };
+    }
+
+    function refreshShareLinks() {
+      const payload = currentSharePayload();
+      shareUrl.textContent = payload.url;
+      emailShareLink.href = `mailto:?subject=${encodeURIComponent(payload.title)}&body=${encodeURIComponent(payload.text)}`;
+      textShareLink.href = `sms:?&body=${encodeURIComponent(payload.text)}`;
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove('show'), 1600);
+    }
+
+    function route(name) {
+      pages.forEach(page => page.classList.toggle('active', page.id === name));
+      navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.route === name));
+      if (name !== 'pdf') sharePanel.classList.remove('open');
+    }
+
+    function openPdf(key) {
+      currentPdfKey = key || 'co0184';
+      const data = pdfData[currentPdfKey] || pdfData.co0184;
+      document.getElementById('pdfId').textContent = data.id;
+      document.getElementById('pdfTitle').textContent = data.title;
+      document.getElementById('pdfJob').textContent = data.job;
+      document.getElementById('pdfDate').textContent = data.date;
+      document.getElementById('pdfStatus').textContent = data.status;
+      document.getElementById('pdfAmount').textContent = data.amount || 'Pricing pending office review';
+      document.getElementById('pdfReason').textContent = data.reason;
+      document.getElementById('pdfWork').textContent = data.work;
+      document.getElementById('pdfLabor').textContent = data.labor;
+      document.getElementById('pdfMaterials').textContent = data.materials;
+      refreshShareLinks();
+      route('pdf');
+    }
+
+    routeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.route === 'review' || btn.dataset.route === 'approval') updateEstimate();
+        route(btn.dataset.route);
+      });
+    });
+
+    document.querySelectorAll('[data-open-pdf]').forEach(btn => {
+      btn.addEventListener('click', () => openPdf(btn.dataset.openPdf));
+    });
+
+    document.querySelector('[data-action="photos"]').addEventListener('click', () => {
+      photosAdded = true;
+      photoCount.textContent = '3';
+      photoCount.classList.remove('gray');
+      photoCount.classList.add('green');
+      showToast('3 photos attached to ticket.');
+    });
+
+    recordBtn.addEventListener('click', () => {
+      recording = !recording;
+      recorder.classList.toggle('recording', recording);
+      recordBtn.textContent = recording ? 'Stop recording' : 'Start recording';
+      if (!recording) {
+        voiceStatus.textContent = 'Saved';
+        voiceStatus.classList.remove('gray');
+        voiceStatus.classList.add('green');
+        showToast('Voice note saved.');
+      }
+    });
+
+    approveBtn.addEventListener('click', () => {
+      logStatus.textContent = 'Bill';
+      logStatus.className = 'badge green';
+      showToast('Ticket approved. Ready for billing backup.');
+      window.setTimeout(() => route('tickets'), 650);
+    });
+
+    sharePdfBtn.addEventListener('click', () => {
+      refreshShareLinks();
+      sharePanel.classList.toggle('open');
+      showToast(sharePanel.classList.contains('open') ? 'External share options ready.' : 'Share options closed.');
+    });
+
+    closeShareBtn.addEventListener('click', () => {
+      sharePanel.classList.remove('open');
+    });
+
+    nativeShareBtn.addEventListener('click', async () => {
+      const payload = currentSharePayload();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: payload.title, text: payload.text, url: payload.url });
+          showToast('System share opened.');
+        } catch (error) {
+          showToast('System share cancelled.');
+        }
+      } else {
+        showToast('Use email, text, or copy link below.');
+      }
+    });
+
+    copyShareLink.addEventListener('click', async () => {
+      const payload = currentSharePayload();
+      try {
+        await navigator.clipboard.writeText(payload.url);
+        showToast('External PDF link copied.');
+      } catch (error) {
+        shareUrl.textContent = payload.url;
+        showToast('Copy this PDF link from the share box.');
+      }
+    });
+
+    estimateModeButtons.forEach(btn => {
+      btn.addEventListener('click', () => setEstimateMode(btn.dataset.estimateMode));
+    });
+
+    [estimatedHours, laborRate, fixedAmount].forEach(input => {
+      input.addEventListener('input', updateEstimate);
+    });
+
+    updateEstimate();
+    refreshShareLinks();
+  </script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StopFreeWork — Change Order Log</title>
+  <meta name="description" content="A field-credible change order log for StopFreeWork: what changed, who approved it, and whether it is billable yet.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --ink: #111111;
+      --muted: #6b655c;
+      --line: #111111;
+      --yellow: #ffb800;
+      --yellow-soft: #ffe3a1;
+      --green: #0f8a4b;
+      --amber: #c97a1b;
+      --red: #d7361f;
+      --white: #fffdf8;
+      --card: #ffffff;
+      --shadow: 6px 6px 0 #111;
+      --soft-shadow: 4px 4px 0 #111;
+      --radius: 4px;
+      --max: 1200px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(17,17,17,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17,17,17,.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      line-height: 1.4;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: "Barlow Condensed", Inter, sans-serif;
+      text-transform: uppercase;
+      line-height: .88;
+      margin: 0;
+      letter-spacing: -.025em;
+    }
+
+    a { color: inherit; }
+
+    header {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 48px 20px 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 2px solid var(--line);
+      background: var(--white);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      box-shadow: 3px 3px 0 #111;
+      width: fit-content;
+    }
+
+    .mini-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      background: var(--yellow);
+      border: 2px solid var(--line);
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 700;
+      letter-spacing: -.04em;
+      box-shadow: 2px 2px 0 #111;
+      font-size: 11px;
+    }
+
+    h1 { font-size: clamp(36px, 5.2vw, 64px); max-width: 900px; }
+    .lead { max-width: 760px; color: #3a342d; font-size: 17px; font-weight: 650; margin: 6px 0 0; }
+
+    .filters {
+      max-width: var(--max);
+      margin: 22px auto 10px;
+      padding: 0 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .chip {
+      border: 2px solid #111;
+      background: var(--white);
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .panel {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 14px 20px 60px;
+    }
+
+    .board {
+      background: var(--white);
+      border: 2px solid #111;
+      box-shadow: var(--shadow);
+    }
+
+    .board-head, .board-row {
+      display: grid;
+      grid-template-columns: 130px 1.4fr 1fr 1.3fr 1fr 130px 130px;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 2px solid #111;
+    }
+
+    .board-head {
+      background: var(--yellow);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .board-row { background: var(--white); min-height: 60px; }
+    .board-row:last-child { border-bottom: 0; }
+
+    .primary strong { display: block; font-family: "Barlow Condensed"; font-size: 24px; line-height: .88; text-transform: uppercase; letter-spacing: -.02em; }
+    .primary span { display: block; color: var(--muted); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; margin-top: 4px; }
+
+    .job { font-weight: 800; }
+
+    .summary { font-weight: 750; }
+    .summary small { display: block; margin-top: 2px; color: var(--muted); font-weight: 650; }
+
+    .requester { font-weight: 750; font-size: 13px; }
+
+    .change { font-weight: 750; }
+    .change small { display: block; margin-top: 2px; color: var(--muted); font-weight: 650; font-size: 12px; }
+
+    .amount { font-family: "Barlow Condensed"; font-size: 24px; font-weight: 800; text-transform: uppercase; }
+
+    .status, .billing {
+      display: inline-grid;
+      place-items: center;
+      border: 2px solid #111;
+      padding: 7px 8px;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+      width: 100%;
+    }
+
+    .status.draft { background: #f1ece1; color: #6b5f3c; }
+    .status.submitted { background: var(--yellow-soft); color: #7a5a00; }
+    .status.needs-review { background: #fde2c2; color: #8a3d00; }
+    .status.signed { background: #dcf3e2; color: var(--green); }
+    .status.rejected { background: #f6dcd6; color: var(--red); }
+
+    .billing.billable { background: #dcf3e2; color: var(--green); }
+    .billing.pending { background: var(--yellow-soft); color: #7a5a00; }
+    .billing.reject { background: #f6dcd6; color: var(--red); }
+
+    footer {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 16px 20px 40px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 920px) {
+      .board-head { display: none; }
+      .board-row { grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; }
+      .board-row > div { border-bottom: 1px dotted rgba(17,17,17,.18); padding-bottom: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow"><span class="mini-mark">CO</span> Change order log</div>
+    <h1>If it was extra, it belongs here.</h1>
+    <p class="lead">A live log of field change orders and extra work tickets. Office staff can scan what changed, who approved it, and whether the ticket is ready to bill. Field crews can see what still needs signoff before it dies in a text thread.</p>
+  </header>
+
+  <div class="filters" role="tablist" aria-label="Filter change order log">
+    <button class="chip active" data-filter="all">All tickets</button>
+    <button class="chip" data-filter="draft">Draft</button>
+    <button class="chip" data-filter="submitted">Submitted</button>
+    <button class="chip" data-filter="needs-review">Needs review</button>
+    <button class="chip" data-filter="signed">Signed</button>
+    <button class="chip" data-filter="billable">Billable</button>
+  </div>
+
+  <main class="panel">
+    <section class="board" aria-label="Change order entries">
+      <div class="board-head" aria-hidden="true">
+        <div>Ticket</div>
+        <div>Job</div>
+        <div>Requested by</div>
+        <div>Change</div>
+        <div>Amount</div>
+        <div>Status</div>
+        <div>Billing</div>
+      </div>
+
+      <article class="board-row" data-status="signed" data-billing="billable">
+        <div class="primary"><strong>CO-186</strong><span>Captured photo</span></div>
+        <div class="job">Sun Valley TI</div>
+        <div class="requester">Owner rep</div>
+        <div class="change">Add two floor outlets in conference room after drywall closed.<small>Fished through finished wall; patch prep included in ticket photos.</small></div>
+        <div class="amount">$1,480</div>
+        <div><span class="status signed">Signed</span></div>
+        <div><span class="billing billable">Billable</span></div>
+      </article>
+
+      <article class="board-row" data-status="submitted" data-billing="pending">
+        <div class="primary"><strong>CO-191</strong><span>Captured voice</span></div>
+        <div class="job">Ketchum Remodel</div>
+        <div class="requester">Superintendent</div>
+        <div class="change">Reroute supply duct around new structural beam.<small>Field conflict not in original HVAC shop drawing; no beam in mechanical coordination set.</small></div>
+        <div class="amount">$2,210</div>
+        <div><span class="status submitted">Submitted</span></div>
+        <div><span class="billing pending">Pending</span></div>
+      </article>
+
+      <article class="board-row" data-status="needs-review" data-billing="pending">
+        <div class="primary"><strong>CO-194</strong><span>Captured photo</span></div>
+        <div class="job">Belknap New Build</div>
+        <div class="requester">Owner</div>
+        <div class="change">Move master vanity drains 14 inches to match new tile layout.<small>Wall was already boarded; tie-in not on original plumbing top-out.</small></div>
+        <div class="amount">$960</div>
+        <div><span class="status needs-review">Needs review</span></div>
+        <div><span class="billing pending">Pending</span></div>
+      </article>
+
+      <article class="board-row" data-status="draft" data-billing="pending">
+        <div class="primary"><strong>CO-199</strong><span>Captured voice</span></div>
+        <div class="job">Elm Street TI</div>
+        <div class="requester">GC site super</div>
+        <div class="change">Add six data drops in open office after casework layout shifted.<small>Field layout differs from reflected ceiling plan; voice note captured while pulling wire.</small></div>
+        <div class="amount">$1,320</div>
+        <div><span class="status draft">Draft</span></div>
+        <div><span class="billing pending">Pending</span></div>
+      </article>
+
+      <article class="board-row" data-status="signed" data-billing="billable">
+        <div class="primary"><strong>CO-177</strong><span>Captured photo</span></div>
+        <div class="job">Bowns Ranch</div>
+        <div class="requester">Foreman</div>
+        <div class="change">Core drill new sleeve and patch concrete at owner request.<small>Slab penetration not on original contract; location signed off before cutting.</small></div>
+        <div class="amount">$1,740</div>
+        <div><span class="status signed">Signed</span></div>
+        <div><span class="billing billable">Billable</span></div>
+      </article>
+
+      <article class="board-row" data-status="rejected" data-billing="reject">
+        <div class="primary"><strong>CO-165</strong><span>Captured voice</span></div>
+        <div class="job">Profit Margin Job 3</div>
+        <div class="requester">Apprentice</div>
+        <div class="change">Fix damaged framing at GC direction without written authorization.<small>Ticket rejected: verbal only; reminder sent to capture approval before next walk.</small></div>
+        <div class="amount">$0</div>
+        <div><span class="status rejected">Rejected</span></div>
+        <div><span class="billing reject">Reject</span></div>
+      </article>
+    </section>
+  </main>
+
+  <footer>This is a draft log for demos and early partner conversations. Numbers are illustrative, not final.</footer>
+
+  <script>
+    const chips = document.querySelectorAll('.chip');
+    const rows = document.querySelectorAll('.board-row');
+
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+
+        const filter = chip.dataset.filter;
+        rows.forEach(row => {
+          const status = row.dataset.status;
+          const billing = row.dataset.billing;
+          const visible =
+            filter === 'all' ||
+            status === filter ||
+            (filter === 'billable' && billing === 'billable');
+          row.style.display = visible ? 'grid' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

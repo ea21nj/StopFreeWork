@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StopFreeWork — Field change orders before free work starts</title>
+  <meta name="description" content="StopFreeWork helps contractors capture extra work in the field, get superintendent signoff, and send branded change order PDFs before the work turns into free labor.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --ink: #111111;
+      --muted: #66615a;
+      --line: #111111;
+      --yellow: #ffb800;
+      --yellow-soft: #ffe3a1;
+      --green: #0f8a4b;
+      --red: #d7361f;
+      --white: #fffdf8;
+      --card: #ffffff;
+      --shadow: 8px 8px 0 #111111;
+      --soft-shadow: 4px 4px 0 #111111;
+      --radius: 4px;
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(17,17,17,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17,17,17,.035) 1px, transparent 1px),
+        var(--bg);
+      background-size: 24px 24px;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    a { color: inherit; }
+    button, a.button { min-height: 46px; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246,244,239,.92);
+      border-bottom: 2px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 900;
+      letter-spacing: -.02em;
+    }
+
+    .brand-mark, .mini-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      background: var(--yellow);
+      border: 2px solid var(--line);
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 700;
+      box-shadow: 3px 3px 0 #111;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .nav-links a:not(.button) { text-decoration: none; color: #26221e; }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border: 2px solid var(--line);
+      background: var(--yellow);
+      color: var(--ink);
+      font-weight: 900;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: .035em;
+      box-shadow: 4px 4px 0 #111;
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+
+    .button:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #111; }
+    .button.secondary { background: var(--white); }
+    .button.dark { background: #111; color: #fff; box-shadow: 4px 4px 0 var(--yellow); }
+
+    .hero {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 78px 20px 54px;
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 42px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 2px solid var(--line);
+      background: var(--white);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      box-shadow: 3px 3px 0 #111;
+      margin-bottom: 22px;
+    }
+
+    h1, h2, h3 {
+      font-family: "Barlow Condensed", Inter, sans-serif;
+      text-transform: uppercase;
+      line-height: .88;
+      margin: 0;
+      letter-spacing: -.025em;
+    }
+
+    h1 {
+      font-size: clamp(56px, 9.2vw, 126px);
+      max-width: 840px;
+    }
+
+    .highlight {
+      background: var(--yellow);
+      padding: 0 .08em .05em;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .lead {
+      max-width: 650px;
+      margin: 24px 0 0;
+      color: #2c2824;
+      font-size: clamp(18px, 2.2vw, 23px);
+      font-weight: 650;
+      text-wrap: pretty;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 30px;
+    }
+
+    .proof-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border: 2px solid var(--line);
+      margin-top: 34px;
+      background: var(--white);
+      box-shadow: var(--soft-shadow);
+      max-width: 680px;
+    }
+
+    .proof {
+      padding: 15px 14px;
+      border-right: 2px solid var(--line);
+    }
+    .proof:last-child { border-right: 0; }
+    .proof strong { display: block; font-family: "Barlow Condensed"; font-size: 28px; line-height: .9; text-transform: uppercase; }
+    .proof span { color: var(--muted); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+
+    .phone-wrap {
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .phone-shadow {
+      position: absolute;
+      width: min(390px, 85%);
+      height: 92%;
+      background: var(--yellow);
+      border: 2px solid #111;
+      transform: rotate(4deg) translate(18px, 16px);
+      box-shadow: var(--shadow);
+    }
+
+    .phone {
+      position: relative;
+      width: min(390px, 100%);
+      background: #111;
+      border: 3px solid #111;
+      border-radius: 28px;
+      padding: 12px;
+      box-shadow: 12px 12px 0 rgba(17,17,17,.22);
+    }
+
+    .screen {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid #111;
+      background: var(--bg);
+      min-height: 610px;
+    }
+
+    .phone-status {
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      border-bottom: 2px solid #111;
+      background: var(--white);
+    }
+
+    .app-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 14px;
+      border-bottom: 2px solid #111;
+      background: var(--yellow-soft);
+    }
+
+    .app-head strong { font-weight: 950; letter-spacing: -.04em; }
+    .chip { border: 2px solid #111; background: #fff; padding: 6px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; }
+
+    .app-body { padding: 18px; }
+    .app-title { font-family: "Barlow Condensed"; font-size: 45px; line-height: .92; text-transform: uppercase; margin: 0 0 12px; }
+    .app-copy { font-weight: 700; color: #4d4740; margin: 0 0 18px; }
+
+    .capture-card {
+      border: 2px solid #111;
+      background: #fff;
+      margin-bottom: 12px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 12px;
+      align-items: center;
+      box-shadow: 4px 4px 0 #111;
+    }
+
+    .capture-card .icon {
+      width: 48px;
+      height: 48px;
+      border: 2px solid #111;
+      background: var(--yellow);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .capture-card b { display: block; text-transform: uppercase; }
+    .capture-card span { color: var(--muted); font-size: 13px; font-weight: 700; }
+
+    .doc-preview {
+      margin-top: 18px;
+      border: 2px solid #111;
+      background: #fff;
+      padding: 12px;
+      transform: rotate(-1deg);
+    }
+
+    .doc-row { display: flex; justify-content: space-between; border-bottom: 1px solid #111; padding: 7px 0; font-size: 12px; font-weight: 800; gap: 8px; }
+    .doc-row:last-child { border-bottom: 0; }
+
+    section { max-width: var(--max); margin: 0 auto; padding: 62px 20px; }
+    .section-head { display: grid; grid-template-columns: .9fr 1fr; gap: 30px; align-items: end; margin-bottom: 28px; }
+    h2 { font-size: clamp(44px, 6vw, 82px); }
+    .section-head p { margin: 0; color: #3d3832; font-size: 18px; font-weight: 650; max-width: 600px; }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 2px solid #111;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .problem-card {
+      padding: 24px;
+      min-height: 220px;
+      border-right: 2px solid #111;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .problem-card:last-child { border-right: 0; }
+    .number {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      background: var(--yellow);
+      border: 2px solid #111;
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 700;
+    }
+    .problem-card h3 { font-size: 35px; margin-top: 18px; }
+    .problem-card p { color: var(--muted); font-weight: 650; margin: 12px 0 0; }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .step {
+      background: var(--white);
+      border: 2px solid #111;
+      padding: 18px;
+      min-height: 250px;
+      position: relative;
+      box-shadow: var(--soft-shadow);
+    }
+    .step:after {
+      content: "→";
+      position: absolute;
+      right: -20px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--yellow);
+      border: 2px solid #111;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      z-index: 2;
+    }
+    .step:last-child:after { display: none; }
+    .step h3 { font-size: 32px; margin-top: 18px; }
+    .step p { color: var(--muted); font-weight: 650; }
+
+    .product-section {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .spec-panel, .feature-board {
+      border: 2px solid #111;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+    .spec-panel { padding: 24px; }
+    .spec-panel h2 { font-size: clamp(42px, 5vw, 72px); }
+    .checklist { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+    .checklist li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; font-weight: 750; }
+    .checklist li:before { content: "✓"; display: grid; place-items: center; background: var(--yellow); border: 2px solid #111; font-weight: 900; }
+
+    .feature-board { padding: 0; }
+    .board-top { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--yellow); border-bottom: 2px solid #111; font-weight: 900; text-transform: uppercase; }
+    .board-row { display: grid; grid-template-columns: 148px 1fr 110px; gap: 14px; padding: 15px 16px; border-bottom: 2px solid #111; align-items: center; font-weight: 750; }
+    .board-row:last-child { border-bottom: 0; }
+    .tag { display: inline-flex; justify-content: center; border: 2px solid #111; padding: 5px 8px; background: var(--white); font-family: "IBM Plex Mono"; font-size: 11px; text-transform: uppercase; }
+    .status { font-family: "IBM Plex Mono"; font-size: 11px; color: var(--green); }
+
+    .cta {
+      max-width: var(--max);
+      margin: 34px auto 70px;
+      padding: 38px 20px;
+    }
+    .cta-box {
+      background: #111;
+      color: #fff;
+      border: 2px solid #111;
+      box-shadow: 12px 12px 0 var(--yellow);
+      padding: clamp(26px, 5vw, 54px);
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .cta h2 { color: #fff; }
+    .cta p { color: #e7e0d4; font-weight: 650; font-size: 18px; max-width: 650px; }
+    .cta .button { box-shadow: 4px 4px 0 #fff; }
+
+    footer {
+      border-top: 2px solid #111;
+      padding: 24px 20px;
+      background: var(--white);
+    }
+    .footer-inner { max-width: var(--max); margin: 0 auto; display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; color: var(--muted); font-weight: 700; font-size: 13px; }
+
+    @media (max-width: 920px) {
+      .hero, .section-head, .product-section, .cta-box { grid-template-columns: 1fr; }
+      .nav-links a:not(.button) { display: none; }
+      .phone-wrap { order: -1; }
+      .problem-grid, .flow { grid-template-columns: 1fr; }
+      .problem-card { border-right: 0; border-bottom: 2px solid #111; }
+      .problem-card:last-child { border-bottom: 0; }
+      .step:after { right: 18px; top: auto; bottom: -20px; transform: rotate(90deg); }
+      .board-row { grid-template-columns: 1fr; gap: 6px; }
+    }
+
+    @media (max-width: 560px) {
+      .hero { padding-top: 36px; }
+      .proof-strip { grid-template-columns: 1fr; }
+      .proof { border-right: 0; border-bottom: 2px solid #111; }
+      .proof:last-child { border-bottom: 0; }
+      .screen { min-height: 520px; }
+      .app-title { font-size: 38px; }
+      .nav { padding: 12px 14px; }
+      section { padding: 46px 14px; }
+      .button { width: 100%; }
+      .hero-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="StopFreeWork home">
+        <span class="brand-mark">SF</span>
+        <span>StopFreeWork</span>
+      </a>
+      <div class="nav-links">
+        <a href="#problem">Problem</a>
+        <a href="#how">How it works</a>
+        <a href="#product">Product</a>
+        <a class="button" href="/stopfreework-instant-capture.html">Open prototype</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <div class="eyebrow"><span class="mini-mark">CO</span> Field change orders before free work starts</div>
+        <h1>Stop giving away <span class="highlight">extra work.</span></h1>
+        <p class="lead">StopFreeWork turns a photo or voice note from the field into a signed, branded change order PDF your office can price, approve, and bill from.</p>
+        <div class="hero-actions">
+          <a class="button" href="/stopfreework-instant-capture.html">Try the field app</a>
+          <a class="button secondary" href="#how">See the workflow</a>
+        </div>
+        <div class="proof-strip" aria-label="Product proof points">
+          <div class="proof"><strong>1 tap</strong><span>field capture</span></div>
+          <div class="proof"><strong>Signed</strong><span>super approval</span></div>
+          <div class="proof"><strong>PDF</strong><span>office-ready backup</span></div>
+        </div>
+      </div>
+
+      <div class="phone-wrap" aria-label="StopFreeWork app preview">
+        <div class="phone-shadow" aria-hidden="true"></div>
+        <div class="phone">
+          <div class="screen">
+            <div class="phone-status"><span>9:41</span><span>LTE · 87%</span></div>
+            <div class="app-head"><strong>StopFreeWork</strong><span class="chip">Sun Valley TI</span></div>
+            <div class="app-body">
+              <p class="app-title">Capture it. Get the PDF.</p>
+              <p class="app-copy">No estimate form. No office follow-up scramble. Just proof while the work is fresh.</p>
+              <div class="capture-card"><span class="icon">📷</span><div><b>Take photo</b><span>Instant PDF from job photo</span></div></div>
+              <div class="capture-card"><span class="icon">🎙</span><div><b>Record voice note</b><span>Talk it out. Fields fill in.</span></div></div>
+              <div class="doc-preview" aria-label="Generated PDF preview">
+                <div class="doc-row"><span>Supplier</span><span>Your Company Field Crew</span></div>
+                <div class="doc-row"><span>Job</span><span>Sun Valley TI</span></div>
+                <div class="doc-row"><span>Change</span><span>Conference room outlets</span></div>
+                <div class="doc-row"><span>Status</span><span>Signed · Ready to send</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="problem" aria-labelledby="problem-heading">
+      <div class="section-head">
+        <h2 id="problem-heading">Where margin leaks.</h2>
+        <p>Small field changes become free work when crews keep moving and the paperwork comes later. StopFreeWork makes the change order happen at the moment the scope changes.</p>
+      </div>
+      <div class="problem-grid">
+        <article class="problem-card">
+          <div><span class="number">01</span><h3>Extra work starts informal.</h3></div>
+          <p>“Just add this while you’re here” turns into labor, material, and admin no one documented.</p>
+        </article>
+        <article class="problem-card">
+          <div><span class="number">02</span><h3>Proof gets scattered.</h3></div>
+          <p>Photos sit in camera rolls. Notes live in texts. The office has to reconstruct the story.</p>
+        </article>
+        <article class="problem-card">
+          <div><span class="number">03</span><h3>Billing loses leverage.</h3></div>
+          <p>Without signoff and a clean PDF, the conversation shifts from “approved” to “prove it.”</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="how" aria-labelledby="how-heading">
+      <div class="section-head">
+        <h2 id="how-heading">Field-simple workflow.</h2>
+        <p>Designed for crews who do not have time to babysit software. Capture the change, confirm the details, sign, send.</p>
+      </div>
+      <div class="flow">
+        <article class="step"><span class="number">01</span><h3>Capture</h3><p>Take a photo or record a voice note when extra work shows up.</p></article>
+        <article class="step"><span class="number">02</span><h3>Fill</h3><p>Voice capture fills job, change, requester, hours, note, and superintendent fields.</p></article>
+        <article class="step"><span class="number">03</span><h3>Sign</h3><p>Collect real finger or stylus signoff from the superintendent on-site.</p></article>
+        <article class="step"><span class="number">04</span><h3>Send</h3><p>Generate a branded PDF and send it to the office/admin email or share it by text.</p></article>
+      </div>
+    </section>
+
+    <section id="product" aria-labelledby="product-heading">
+      <div class="product-section">
+        <div class="spec-panel">
+          <div class="eyebrow">Built for specialty contractors</div>
+          <h2 id="product-heading">A change order document your office can use.</h2>
+          <ul class="checklist">
+            <li>White-label company name for branded PDFs.</li>
+            <li>Backend admin email setting for office routing.</li>
+            <li>Signed PDF generation with real drawn signature.</li>
+            <li>Local change order log for office review.</li>
+            <li>Mobile-first capture flow for field crews.</li>
+          </ul>
+        </div>
+        <div class="feature-board" aria-label="Feature board">
+          <div class="board-top"><span>Change order package</span><span>Live</span></div>
+          <div class="board-row"><span class="tag">Capture</span><strong>Photo or voice note</strong><span class="status">READY</span></div>
+          <div class="board-row"><span class="tag">Fields</span><strong>Job, scope, requester, hours</strong><span class="status">READY</span></div>
+          <div class="board-row"><span class="tag">Approval</span><strong>Finger signature pad</strong><span class="status">READY</span></div>
+          <div class="board-row"><span class="tag">PDF</span><strong>Custom company change order</strong><span class="status">READY</span></div>
+          <div class="board-row"><span class="tag">Office</span><strong>Email report to admin</strong><span class="status">BACKEND</span></div>
+          <div class="board-row"><span class="tag">Text</span><strong>Share PDF through native Messages</strong><span class="status">MOBILE</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-heading">
+      <div class="cta-box">
+        <div>
+          <h2 id="cta-heading">Make the change order the easy part.</h2>
+          <p>Use this landing page for early marketing, demos, and contractor conversations. The prototype link opens the working field app.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="button" href="/stopfreework-instant-capture.html">Open prototype</a>
+          <a class="button secondary" href="mailto:?subject=StopFreeWork demo&body=Take a look at this StopFreeWork change order capture prototype: http://127.0.0.1:4173/landing">Share landing page</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>StopFreeWork · Field change orders before free work starts.</span>
+      <span>Draft marketing page for contractor demos.</span>
+    </div>
+  </footer>
+</body>
+</html>
